@@ -1,5 +1,6 @@
 import {
   isRouteErrorResponse,
+  Link,
   Links,
   Meta,
   Outlet,
@@ -9,31 +10,33 @@ import {
 
 import type { Route } from "./+types/root";
 import "./app.css";
+import { Provider } from "react-redux";
+import { store } from "~/store";
+import { Toaster } from "~/components/ui/toast";
 
-export const links: Route.LinksFunction = () => [
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
+export const meta: Route.MetaFunction = () => [
+  { charset: "utf-8" },
+  { name: "viewport", content: "width=device-width, initial-scale=1" },
+  { title: "Tanvirul Hasan — Software Quality Assurance Engineer" },
   {
-    rel: "preconnect",
-    href: "https://fonts.gstatic.com",
-    crossOrigin: "anonymous",
+    name: "description",
+    content:
+      "Software Quality Assurance Engineer portfolio. Manual and automated testing, test case design, API verification, and web engineering.",
   },
-  {
-    rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
-  },
+  { name: "theme-color", content: "#EEF2F4" },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="h-full">
       <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
       </head>
-      <body>
-        {children}
+      <body className="min-h-full bg-paper text-ink antialiased">
+        <Provider store={store}>
+          <Toaster>{children}</Toaster>
+        </Provider>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -46,30 +49,49 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
+  let code = "500";
+  let title = "Something went wrong";
+  let details = "An unexpected error occurred while rendering this page.";
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
+    code = String(error.status);
+    title = error.status === 404 ? "Page not found" : error.statusText || "Request error";
     details =
       error.status === 404
-        ? "The requested page could not be found."
+        ? "The page or case file you requested does not exist or is no longer published."
         : error.statusText || details;
-  } else if (import.meta.env.DEV && error && error instanceof Error) {
+  } else if (import.meta.env.DEV && error instanceof Error) {
     details = error.message;
     stack = error.stack;
   }
 
   return (
-    <main className="pt-16 p-4 container mx-auto">
-      <h1>{message}</h1>
-      <p>{details}</p>
-      {stack && (
-        <pre className="w-full p-4 overflow-x-auto">
-          <code>{stack}</code>
-        </pre>
-      )}
+    <main className="min-h-screen bg-paper text-ink flex items-center px-6 py-20">
+      <div className="max-w-xl mx-auto w-full rounded-lg border border-border bg-panel p-8">
+        <p className="font-mono text-xs text-signal mb-2">EXIT {code}</p>
+        <h1 className="font-display text-3xl font-bold text-ink">{title}</h1>
+        <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{details}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            to="/"
+            className="inline-flex items-center rounded-md bg-ink px-4 py-2.5 text-sm font-medium text-paper hover:bg-ink/90 transition-colors"
+          >
+            Return to portfolio
+          </Link>
+          <Link
+            to="/work"
+            className="inline-flex items-center rounded-md border border-border px-4 py-2.5 text-sm font-medium text-ink hover:bg-muted transition-colors"
+          >
+            Browse case files
+          </Link>
+        </div>
+        {stack && (
+          <pre className="mt-6 w-full p-4 overflow-x-auto rounded bg-ink text-paper text-xs font-mono">
+            <code>{stack}</code>
+          </pre>
+        )}
+      </div>
     </main>
   );
 }

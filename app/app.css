@@ -1,15 +1,201 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/manrope";
+@import "@fontsource/jetbrains-mono";
 
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #eef2f4;
+  --foreground: #14202b;
+  --card: #ffffff;
+  --card-foreground: #14202b;
+  --popover: #ffffff;
+  --popover-foreground: #14202b;
+  --primary: #14202b;
+  --primary-foreground: #eef2f4;
+  --secondary: #e2e9ed;
+  --secondary-foreground: #14202b;
+  --muted: #e7eef1;
+  --muted-foreground: #475766;
+  --accent: #e2e9ed;
+  --accent-foreground: #14202b;
+  --destructive: #c81e3a;
+  --border: #c9d4db;
+  --input: #b8c6cf;
+  --ring: #0e7c66;
+  --radius: 0.375rem;
 }
 
-html,
-body {
-  @apply bg-white dark:bg-gray-950;
+.dark {
+  --background: #0e161e;
+  --foreground: #eef2f4;
+  --card: #16222c;
+  --card-foreground: #eef2f4;
+  --popover: #16222c;
+  --popover-foreground: #eef2f4;
+  --primary: #eef2f4;
+  --primary-foreground: #0e161e;
+  --secondary: #1c2a36;
+  --secondary-foreground: #eef2f4;
+  --muted: #1c2a36;
+  --muted-foreground: #9fb3c2;
+  --accent: #1c2a36;
+  --accent-foreground: #eef2f4;
+  --destructive: #e5486a;
+  --border: #2a3b49;
+  --input: #2a3b49;
+  --ring: #2ebfa4;
+}
 
-  @media (prefers-color-scheme: dark) {
-    color-scheme: dark;
+@theme {
+  --font-display: "Space Grotesk Variable", sans-serif;
+  --font-sans: "Manrope Variable", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-ink: #14202b;
+  --color-paper: #eef2f4;
+  --color-panel: #ffffff;
+  --color-signal: #c81e3a;
+  --color-pass: #0e7c66;
+  --color-warn: #d97706;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display;
+  }
+  code {
+    @apply font-mono;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-pass);
+    outline-offset: 2px;
+  }
+}
+
+/* Visually hidden utility that stays accessible to assistive tech and reveals when focused */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Validate inputs only after interaction (Modern Web Guidance) */
+.field-control {
+  font-size: max(1rem, 0.9375rem);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.field-control:is(:user-invalid, [aria-invalid="true"]) {
+  border-color: var(--color-signal);
+  background-color: color-mix(in srgb, var(--color-signal) 4%, #ffffff);
+}
+
+.field-control:user-valid {
+  border-color: color-mix(in srgb, var(--color-pass) 55%, var(--border));
+}
+
+@layer components {
+  .prose-report {
+    @apply text-base leading-relaxed text-foreground/90 max-w-[72ch];
+  }
+  .prose-report h2 {
+    @apply mt-10 mb-4 font-display text-2xl font-semibold text-foreground tracking-tight;
+  }
+  .prose-report h3 {
+    @apply mt-8 mb-3 font-display text-xl font-semibold text-foreground tracking-tight;
+  }
+  .prose-report h4 {
+    @apply mt-6 mb-2 font-display text-lg font-semibold text-foreground;
+  }
+  .prose-report p {
+    @apply my-4;
+  }
+  .prose-report a {
+    @apply font-medium text-pass underline decoration-pass/40 underline-offset-4 hover:decoration-pass;
+  }
+  .prose-report ul {
+    @apply my-4 list-disc space-y-2 pl-6;
+  }
+  .prose-report ol {
+    @apply my-4 list-decimal space-y-2 pl-6;
+  }
+  .prose-report blockquote {
+    @apply my-6 border-l-4 border-pass/50 pl-4 text-foreground/80 italic;
+  }
+  .prose-report code {
+    @apply rounded bg-muted px-1.5 py-0.5 text-sm text-foreground;
+  }
+  .prose-report pre {
+    @apply my-6 overflow-x-auto rounded-lg bg-ink p-4 text-sm text-paper;
+  }
+  .prose-report pre code {
+    @apply bg-transparent p-0 text-inherit;
+  }
+  .prose-report img {
+    @apply my-6 w-full rounded-lg border border-border;
+  }
+  .prose-report table {
+    @apply my-6 w-full border-collapse text-sm;
+  }
+  .prose-report th,
+  .prose-report td {
+    @apply border border-border px-3 py-2 text-left;
+  }
+  .prose-report hr {
+    @apply my-8 border-border;
   }
 }

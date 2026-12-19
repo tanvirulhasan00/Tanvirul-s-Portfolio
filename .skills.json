@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "skills": {
+    "anthropic-frontend-design": {
+      "version": "1.0.3",
+      "installedAt": "2026-12-19T20:24:10.164Z",
+      "platform": "gemini",
+      "contentHash": "f46b32cb11564c2f84db03b218e12b3c776692ce6d6a980312eb34b8b1a2785c"
+    },
+    "alirezarezvani-senior-frontend": {
+      "version": "1.0.6",
+      "installedAt": "2026-12-19T20:24:53.576Z",
+      "platform": "gemini",
+      "contentHash": "35cbbeadcc6ed78c0476866ad2e8b46e6e33d61d61c425d393e94f58f33c7d3a"
+    },
+    "alirezarezvani-ui-design-system": {
+      "version": "1.0.3",
+      "installedAt": "2026-12-19T20:26:43.553Z",
+      "platform": "gemini",
+      "contentHash": "9e5cd17c953233c974eb0c91b5fbe90493dd78415f8ec64c7352eccef409757a"
+    },
+    "alirezarezvani-self-improving-agent": {
+      "version": "1.0.5",
+      "installedAt": "2026-12-19T20:27:05.570Z",
+      "platform": "gemini"
+    }
+  }
+}
