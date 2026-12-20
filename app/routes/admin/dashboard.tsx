@@ -54,7 +54,7 @@ export async function loader() {
   }
 
   try {
-    const db = getAdminDb();
+    const db = await getAdminDb();
     const [profile, projects, blogPosts, skills, experiences, educations, messages] =
       await Promise.all([
         db.collection("profile").doc("main").get(),

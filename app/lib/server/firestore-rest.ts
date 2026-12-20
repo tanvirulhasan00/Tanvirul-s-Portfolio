@@ -18,7 +18,7 @@ export function getFirebaseProjectId(): string | null {
     process.env.VITE_FIREBASE_PROJECT_ID ||
     process.env.FIREBASE_ADMIN_PROJECT_ID ||
     import.meta.env?.VITE_FIREBASE_PROJECT_ID ||
-    null
+    "portfoliodb-310a7"
   );
 }
 

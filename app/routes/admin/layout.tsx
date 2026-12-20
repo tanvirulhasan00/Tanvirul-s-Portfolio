@@ -35,10 +35,9 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { Breadcrumb, type BreadcrumbItem } from "~/components/ui/breadcrumb";
 import type { AdminUser } from "~/types";
 
-const BOOTSTRAP_ADMIN_UID =
-  process.env.ADMIN_UID?.trim() || "0iQU5d51WMbNUz29wXLUUDDSdig2";
-
 export const loader: LoaderFunction = async ({ request }) => {
+  const bootstrapAdminUid =
+    process.env.ADMIN_UID?.trim() || "0iQU5d51WMbNUz29wXLUUDDSdig2";
   const session = await getSessionFromCookie(request);
 
   if (!session) {
@@ -46,9 +45,10 @@ export const loader: LoaderFunction = async ({ request }) => {
   }
 
   if (hasValidAdminCredentials()) {
-    const adminDoc = await getAdminDb().collection("admins").doc(session.uid).get();
+    const db = await getAdminDb();
+    const adminDoc = await db.collection("admins").doc(session.uid).get();
     if (!adminDoc.exists) {
-      if (session.uid === BOOTSTRAP_ADMIN_UID) {
+      if (session.uid === bootstrapAdminUid) {
         return { user: session };
       }
       throw redirect("/admin/login");

@@ -8,7 +8,7 @@ import {
   type Firestore,
 } from "firebase/firestore";
 import { getStorage, type FirebaseStorage } from "firebase/storage";
-import { getAnalytics, isSupported, type Analytics } from "firebase/analytics";
+import type { Analytics } from "firebase/analytics";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -77,7 +77,9 @@ export function getFirebaseStorage(): FirebaseStorage {
 }
 
 export async function getFirebaseAnalytics(): Promise<Analytics | null> {
+  if (typeof window === "undefined") return null;
   if (analytics) return analytics;
+  const { getAnalytics, isSupported } = await import("firebase/analytics");
   const supported = await isSupported();
   if (supported) {
     analytics = getAnalytics(getFirebaseApp());

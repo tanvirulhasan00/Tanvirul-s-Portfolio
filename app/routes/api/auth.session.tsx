@@ -11,7 +11,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   }
 
   if (hasValidAdminCredentials()) {
-    const adminDoc = await getAdminDb().collection("admins").doc(session.uid).get();
+    const db = await getAdminDb();
+    const adminDoc = await db.collection("admins").doc(session.uid).get();
     if (!adminDoc.exists) {
       return Response.json({ authenticated: false, user: null });
     }

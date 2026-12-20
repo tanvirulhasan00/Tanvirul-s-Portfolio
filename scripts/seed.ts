@@ -20,7 +20,7 @@ function stripUndefined(obj: Record<string, unknown>): Record<string, unknown> {
 
 async function seed() {
   console.log("Seeding Cloud Firestore (Spark free plan compatible)...");
-  const db = getAdminDb();
+  const db = await getAdminDb();
   const now = Timestamp.now();
   const batch = db.batch();
   let count = 0;

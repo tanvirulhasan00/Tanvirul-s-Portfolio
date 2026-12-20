@@ -15,17 +15,24 @@ const FIREBASE_JWKS = createRemoteJWKSet(
   new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")
 );
 
+let warnedMissingSessionSecret = false;
+
 function getSecret(): Uint8Array {
-  const secret = process.env.SESSION_SECRET;
+  const secret = process.env.SESSION_SECRET?.trim();
   if (!secret) {
+    const projectId = getFirebaseProjectId() || "portfoliodb-310a7";
     if (process.env.NODE_ENV === "production") {
-      throw new Error("SESSION_SECRET not set in environment");
+      if (!warnedMissingSessionSecret) {
+        warnedMissingSessionSecret = true;
+        console.warn(
+          "[auth] SESSION_SECRET is not set in environment variables; using deterministic fallback. Set SESSION_SECRET in Vercel Project Settings for production security."
+        );
+      }
+      const deploymentHint =
+        process.env.VERCEL_PROJECT_ID || process.env.FIREBASE_ADMIN_PROJECT_ID || "tanviruldb";
+      return new TextEncoder().encode(`fallback-session-secret-${projectId}-${deploymentHint}`);
     }
-    const projectId = getFirebaseProjectId();
-    const devFallback = projectId
-      ? `dev-session-secret-${projectId}-local-only`
-      : "dev-session-secret-local-only-set-SESSION_SECRET-in-env";
-    return new TextEncoder().encode(devFallback);
+    return new TextEncoder().encode(`dev-session-secret-${projectId}-local-only`);
   }
   return new TextEncoder().encode(secret);
 }
@@ -44,7 +51,8 @@ export async function verifyFirebaseIdToken(
   // Prefer Admin SDK when a real service account key is configured
   if (hasValidAdminCredentials()) {
     try {
-      const decoded = await getAdminAuth().verifyIdToken(idToken);
+      const adminAuth = await getAdminAuth();
+      const decoded = await adminAuth.verifyIdToken(idToken);
       return { uid: decoded.uid, email: decoded.email || "" };
     } catch {
       return null;

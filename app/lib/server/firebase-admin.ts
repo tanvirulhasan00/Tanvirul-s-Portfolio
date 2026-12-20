@@ -1,6 +1,6 @@
-import { initializeApp, getApps, cert, type App } from "firebase-admin/app";
-import { getAuth, type Auth } from "firebase-admin/auth";
-import { getFirestore, type Firestore } from "firebase-admin/firestore";
+import type { App } from "firebase-admin/app";
+import type { Auth } from "firebase-admin/auth";
+import type { Firestore } from "firebase-admin/firestore";
 
 let adminApp: App | null = null;
 let adminAuth: Auth | null = null;
@@ -19,8 +19,9 @@ export function hasValidAdminCredentials(): boolean {
   );
 }
 
-export function getAdminApp(): App {
+export async function getAdminApp(): Promise<App> {
   if (!adminApp) {
+    const { initializeApp, getApps, cert } = await import("firebase-admin/app");
     if (getApps().length > 0) {
       adminApp = getApps()[0];
     } else {
@@ -46,20 +47,28 @@ export function getAdminApp(): App {
   return adminApp;
 }
 
-export function getAdminAuth(): Auth {
+export async function getAdminAuth(): Promise<Auth> {
   if (!adminAuth) {
-    adminAuth = getAuth(getAdminApp());
+    const [{ getAuth }, app] = await Promise.all([
+      import("firebase-admin/auth"),
+      getAdminApp(),
+    ]);
+    adminAuth = getAuth(app);
   }
   return adminAuth;
 }
 
-export function getAdminDb(): Firestore {
+export async function getAdminDb(): Promise<Firestore> {
   if (!adminDb) {
     const databaseId =
       process.env.VITE_FIREBASE_DATABASE_ID ||
       import.meta.env?.VITE_FIREBASE_DATABASE_ID ||
       "tanviruldb";
-    adminDb = getFirestore(getAdminApp(), databaseId);
+    const [{ getFirestore }, app] = await Promise.all([
+      import("firebase-admin/firestore"),
+      getAdminApp(),
+    ]);
+    adminDb = getFirestore(app, databaseId);
   }
   return adminDb;
 }

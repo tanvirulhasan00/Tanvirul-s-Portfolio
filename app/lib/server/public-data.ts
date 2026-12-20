@@ -1,4 +1,4 @@
-import { FieldValue, type DocumentSnapshot } from "firebase-admin/firestore";
+import type { DocumentSnapshot } from "firebase-admin/firestore";
 import { getAdminDb, hasValidAdminCredentials } from "~/lib/server/firebase-admin";
 import {
   restCreateContactMessage,
@@ -130,7 +130,7 @@ async function getDocLive<T extends { id: string }>(
   docId: string
 ): Promise<T | null> {
   if (hasValidAdminCredentials()) {
-    const db = getAdminDb();
+    const db = await getAdminDb();
     const snap = await withTimeout(db.collection(collectionName).doc(docId).get());
     return serializeDoc<T>(snap);
   }
@@ -141,7 +141,7 @@ async function queryPublishedLive<
   T extends { id: string; isPublished?: boolean; order?: number; createdAt?: number }
 >(collectionName: string, options?: { limit?: number; slug?: string }): Promise<T[]> {
   if (hasValidAdminCredentials()) {
-    const db = getAdminDb();
+    const db = await getAdminDb();
     let ref: FirebaseFirestore.Query = db
       .collection(collectionName)
       .where("isPublished", "==", true);
@@ -494,7 +494,10 @@ export async function saveContactMessageServer(input: {
   body: string;
 }): Promise<string> {
   if (hasValidAdminCredentials()) {
-    const db = getAdminDb();
+    const [{ FieldValue }, db] = await Promise.all([
+      import("firebase-admin/firestore"),
+      getAdminDb(),
+    ]);
     const ref = db.collection("messages").doc();
     await withTimeout(
       ref.set({

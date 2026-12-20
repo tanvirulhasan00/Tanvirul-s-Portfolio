@@ -34,7 +34,8 @@ export async function action({ request }: ActionFunctionArgs) {
     // Check if user is allowlisted in Firestore `admins/{uid}` (or matches primary owner UID)
     let adminUser: Partial<AdminUser> | null = null;
     if (hasValidAdminCredentials()) {
-      const adminDoc = await getAdminDb().collection("admins").doc(uid).get();
+      const db = await getAdminDb();
+      const adminDoc = await db.collection("admins").doc(uid).get();
       if (adminDoc.exists) {
         adminUser = adminDoc.data() as AdminUser;
       }
