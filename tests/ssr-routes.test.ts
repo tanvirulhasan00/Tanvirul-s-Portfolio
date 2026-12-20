@@ -167,4 +167,64 @@ describe("Portfolio SSR routes & security guards", () => {
     assert.equal(logoutRes.status, 302);
     assert.equal(logoutRes.headers.get("Location"), "/admin/login");
   });
+
+  it("emits canonical URLs, keyword meta tags, OG/Twitter tags, and valid JSON-LD on public routes", async () => {
+    for (const [path, expectedType] of [
+      ["/", "ProfilePage"],
+      ["/work", "CollectionPage"],
+      ["/work/portfolio-test-case", "CreativeWork"],
+      ["/blog", "Blog"],
+    ] as const) {
+      const res = await handleRequest(new Request(`http://localhost${path}`));
+      assert.equal(res.status, 200, `Expected 200 for ${path}`);
+      const html = await res.text();
+
+      assert.match(html, /rel="canonical"/, `Missing canonical on ${path}`);
+      assert.match(html, /name="keywords"/, `Missing keywords meta on ${path}`);
+      assert.match(html, /property="og:image"/, `Missing og:image on ${path}`);
+      assert.match(html, /name="twitter:card"/, `Missing twitter:card on ${path}`);
+      assert.match(html, /application\/ld\+json/, `Missing JSON-LD on ${path}`);
+
+      const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      assert.ok(match && match[1], `Expected JSON-LD script body on ${path}`);
+      const parsed = JSON.parse(match[1]);
+      assert.equal(parsed["@context"], "https://schema.org");
+      assert.ok(
+        JSON.stringify(parsed).includes(expectedType),
+        `Expected JSON-LD on ${path} to include ${expectedType}`
+      );
+    }
+  });
+
+  it("serves dynamic /robots.txt, /sitemap.xml, and /rss.xml and marks admin routes noindex", async () => {
+    const robotsRes = await handleRequest(new Request("http://localhost/robots.txt"));
+    assert.equal(robotsRes.status, 200);
+    assert.match(robotsRes.headers.get("Content-Type") || "", /text\/plain/);
+    const robotsText = await robotsRes.text();
+    assert.match(robotsText, /Disallow: \/admin/);
+    assert.match(robotsText, /Disallow: \/api\//);
+    assert.match(robotsText, /Sitemap: https?:\/\/.+\/sitemap\.xml/);
+
+    const sitemapRes = await handleRequest(new Request("http://localhost/sitemap.xml"));
+    assert.equal(sitemapRes.status, 200);
+    assert.match(sitemapRes.headers.get("Content-Type") || "", /application\/xml/);
+    const sitemapXml = await sitemapRes.text();
+    assert.match(sitemapXml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+    assert.match(sitemapXml, /\/work<\/loc>/);
+    assert.match(sitemapXml, /\/blog<\/loc>/);
+    assert.match(sitemapXml, /\/work\/portfolio-test-case<\/loc>/);
+
+    const rssRes = await handleRequest(new Request("http://localhost/rss.xml"));
+    assert.equal(rssRes.status, 200);
+    assert.match(rssRes.headers.get("Content-Type") || "", /application\/rss\+xml/);
+    const rssXml = await rssRes.text();
+    assert.match(rssXml, /<rss version="2\.0"/);
+    assert.match(rssXml, /\/rss\.xml/);
+
+    const loginRes = await handleRequest(new Request("http://localhost/admin/login"));
+    assert.equal(loginRes.status, 200);
+    assert.equal(loginRes.headers.get("X-Robots-Tag"), "noindex, nofollow");
+    const loginHtml = await loginRes.text();
+    assert.match(loginHtml, /name="robots" content="noindex, nofollow"/);
+  });
 });

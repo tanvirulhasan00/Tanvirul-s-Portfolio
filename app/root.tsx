@@ -19,17 +19,32 @@ export const links: Route.LinksFunction = () => [
   { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
   { rel: "icon", href: "/favicon.ico", sizes: "any" },
   { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+  { rel: "manifest", href: "/manifest.webmanifest" },
+  {
+    rel: "alternate",
+    type: "application/rss+xml",
+    title: "Tanvirul Hasan — Software QA & Engineering Blog",
+    href: "/rss.xml",
+  },
+  { rel: "sitemap", type: "application/xml", title: "Sitemap", href: "/sitemap.xml" },
 ];
 
 export const meta: Route.MetaFunction = () => [
   { charset: "utf-8" },
   { name: "viewport", content: "width=device-width, initial-scale=1" },
-  { title: "Tanvirul Hasan — Software Quality Assurance Engineer" },
+  { title: "Tanvirul Hasan — Software Quality Assurance (SQA) Engineer" },
   {
     name: "description",
     content:
-      "Software Quality Assurance Engineer portfolio. Manual and automated testing, test case design, API verification, and web engineering.",
+      "Tanvirul Hasan — Software Quality Assurance (SQA) Engineer. Manual & automated testing, Selenium, Postman API verification, Jira, TestRail, and web apps.",
   },
+  {
+    name: "keywords",
+    content:
+      "Tanvirul Hasan, Software Quality Assurance Engineer, SQA Engineer, QA Automation Engineer, Manual Testing, Automated Testing, Selenium, Postman, API Testing, Jira, TestRail, Regression Testing, Full-Stack Web Developer",
+  },
+  { name: "author", content: "Tanvirul Hasan" },
+  { name: "robots", content: "index, follow, max-image-preview:large" },
   { name: "theme-color", content: "#EEF2F4" },
 ];
 

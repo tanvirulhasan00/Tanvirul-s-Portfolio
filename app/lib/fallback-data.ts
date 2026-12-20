@@ -26,7 +26,7 @@ export const FALLBACK_PROFILE: Profile = {
   phone: "+8801970806028",
   showPhone: false,
   availability: "available",
-  website: "https://tanvirulhasan.vercel.app/",
+  website: "https://tanvirul-s-portfolio-wkl2.vercel.app",
   summary:
     "Software Quality Assurance Engineer with a strong foundation in manual and automated testing, test case design, defect tracking, and full-stack web development. Focused on shipping reliable, user-friendly software through disciplined verification and agile collaboration.",
   avatarUrl: "",
@@ -41,10 +41,10 @@ export const FALLBACK_SITE_SETTINGS: SiteSettings = {
   order: 0,
   siteName: "Tanvirul Hasan",
   siteDescription:
-    "Portfolio of Tanvirul Hasan, Software Quality Assurance Engineer specializing in manual and automated testing, test design, and web development.",
-  metaTitle: "Tanvirul Hasan — Software Quality Assurance Engineer",
+    "Portfolio of Tanvirul Hasan, Software Quality Assurance (SQA) Engineer specializing in manual & automated testing, Selenium, Postman API verification, TestRail, and full-stack web engineering.",
+  metaTitle: "Tanvirul Hasan — Software Quality Assurance (SQA) Engineer",
   metaDescription:
-    "Portfolio of Tanvirul Hasan, Software Quality Assurance Engineer. Test case design, regression & automation testing, API verification, and full-stack development.",
+    "Tanvirul Hasan — Software Quality Assurance (SQA) Engineer. Manual & automated testing, Selenium, Postman API verification, Jira, TestRail, and web apps.",
   maintenanceMode: false,
 };
 

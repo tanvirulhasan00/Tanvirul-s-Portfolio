@@ -1,28 +1,54 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLoaderData, type ClientLoaderFunctionArgs, type MetaFunction } from "react-router";
+import {
+  Link,
+  useLoaderData,
+  type ClientLoaderFunctionArgs,
+  type LoaderFunctionArgs,
+  type MetaFunction,
+} from "react-router";
 import { Search } from "lucide-react";
 import { getPublishedBlogPosts } from "~/lib/server/public-data";
 import { cachedRouteLoader, seedRouteCache } from "~/lib/client-route-cache";
 import { Breadcrumb } from "~/components/ui/breadcrumb";
 import { BlogAuthorSection, resolvePostAuthor } from "~/components/public/BlogAuthorSection";
+import { JsonLd } from "~/components/seo/JsonLd";
+import { buildBlogIndexJsonLd, buildSeoMeta, resolveSiteUrl } from "~/lib/seo";
 import type { BlogPost, Profile, SiteSettings, Social } from "~/types";
 
-export async function loader() {
-  return getPublishedBlogPosts();
+export async function loader({ request }: LoaderFunctionArgs) {
+  const result = await getPublishedBlogPosts();
+  return {
+    ...result,
+    siteUrl: resolveSiteUrl(request),
+  };
 }
 
 export async function clientLoader({ serverLoader }: ClientLoaderFunctionArgs) {
   return cachedRouteLoader("route:blog", () => serverLoader<typeof loader>());
 }
 
-export const meta: MetaFunction<typeof loader> = ({ loaderData }) => [
-  { title: `Writing — ${loaderData?.siteSettings?.siteName || "Tanvirul Hasan"}` },
-  {
-    name: "description",
-    content:
-      "Articles and field notes on software quality assurance, test automation, API verification, and web development.",
-  },
-];
+export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
+  const siteName = loaderData?.siteSettings?.siteName || "Tanvirul Hasan";
+  const allPostTags = (loaderData?.posts || []).flatMap((p) => p.tags);
+  return buildSeoMeta({
+    title: `Software QA & Engineering Blog — ${siteName}`,
+    description:
+      "Technical articles and field notes by Tanvirul Hasan on software quality assurance, manual & automated testing, Selenium, API testing, and web engineering.",
+    pathname: "/blog",
+    siteUrl: loaderData?.siteUrl,
+    siteName,
+    author: loaderData?.profile?.name || "Tanvirul Hasan",
+    image: loaderData?.siteSettings?.ogImageUrl || loaderData?.profile?.avatarUrl,
+    keywords: [
+      "Software Quality Assurance Blog",
+      "QA Engineering Articles",
+      "Software Testing Guides",
+      "Test Automation Tutorials",
+      "API Testing Best Practices",
+      allPostTags,
+    ],
+  });
+};
 
 export default function BlogPage() {
   const loaderData = useLoaderData<{
@@ -30,8 +56,9 @@ export default function BlogPage() {
     siteSettings: SiteSettings;
     profile: Profile;
     socials: Social[];
+    siteUrl?: string;
   }>();
-  const { posts, siteSettings, profile, socials } = loaderData;
+  const { posts, siteSettings, profile, socials, siteUrl } = loaderData;
   const [query, setQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState("all");
 
@@ -43,9 +70,10 @@ export default function BlogPage() {
         siteSettings,
         profile,
         socials,
+        siteUrl,
       });
     }
-  }, [loaderData, posts, siteSettings, profile, socials]);
+  }, [loaderData, posts, siteSettings, profile, socials, siteUrl]);
 
   const allTags = useMemo(() => {
     const set = new Set<string>();
@@ -68,6 +96,14 @@ export default function BlogPage() {
 
   return (
     <div className="bg-paper text-ink py-14 sm:py-20 px-4 sm:px-6">
+      <JsonLd
+        data={buildBlogIndexJsonLd({
+          siteUrl: siteUrl || "",
+          siteSettings,
+          profile,
+          posts,
+        })}
+      />
       <div className="max-w-5xl mx-auto space-y-10">
         <header className="space-y-3 border-b border-border pb-8">
           <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Writing" }]} />

@@ -5,6 +5,7 @@ import {
   useLoaderData,
   type ActionFunctionArgs,
   type ClientLoaderFunctionArgs,
+  type LoaderFunctionArgs,
   type MetaFunction,
 } from "react-router";
 import { cachedRouteLoader, seedRouteCache } from "~/lib/client-route-cache";
@@ -28,10 +29,16 @@ import { messageSchema } from "~/lib/schemas";
 import { HeroTestRun, type SuiteCheck } from "~/components/public/HeroTestRun";
 import { ContactForm, type ContactActionResult } from "~/components/public/ContactForm";
 import { SocialIcon } from "~/components/public/SocialIcon";
+import { JsonLd } from "~/components/seo/JsonLd";
+import { buildHomeJsonLd, buildSeoMeta, resolveSiteUrl } from "~/lib/seo";
 import type { Skill } from "~/types";
 
-export async function loader() {
-  return getHomePageData();
+export async function loader({ request }: LoaderFunctionArgs) {
+  const homeData = await getHomePageData();
+  return {
+    ...homeData,
+    siteUrl: resolveSiteUrl(request),
+  };
 }
 
 export async function clientLoader({ serverLoader }: ClientLoaderFunctionArgs) {
@@ -96,32 +103,44 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
+  const profile = loaderData?.profile;
+  const siteSettings = loaderData?.siteSettings;
   const title =
-    loaderData?.siteSettings?.metaTitle ||
-    `${loaderData?.profile?.name || "Tanvirul Hasan"} — ${
-      loaderData?.profile?.title || "Software Quality Assurance Engineer"
+    siteSettings?.metaTitle ||
+    `${profile?.name || "Tanvirul Hasan"} — ${
+      profile?.title || "Software Quality Assurance (SQA) Engineer"
     }`;
   const description =
-    loaderData?.siteSettings?.metaDescription ||
-    loaderData?.profile?.summary ||
-    "Software Quality Assurance Engineer portfolio.";
-  const ogImage = loaderData?.siteSettings?.ogImageUrl;
+    siteSettings?.metaDescription ||
+    profile?.summary ||
+    "Tanvirul Hasan — Software Quality Assurance (SQA) Engineer specializing in manual & automated testing, Selenium, Postman API testing, and full-stack web engineering.";
 
-  const tags = [
-    { title },
-    { name: "description", content: description },
-    { name: "theme-color", content: "#EEF2F4" },
-    { property: "og:title", content: title },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: title },
-    { name: "twitter:description", content: description },
-  ];
-  if (ogImage) {
-    tags.push({ property: "og:image", content: ogImage });
-  }
-  return tags;
+  const dynamicSkillKeywords = (loaderData?.skillsByGroup || []).flatMap((g) => [
+    g.name,
+    ...g.skills.map((s) => s.name),
+  ]);
+  const dynamicProjectKeywords = (loaderData?.projects || []).flatMap((p) => p.technologies);
+
+  return buildSeoMeta({
+    title,
+    description,
+    pathname: "/",
+    siteUrl: loaderData?.siteUrl,
+    siteName: siteSettings?.siteName || profile?.name || "Tanvirul Hasan",
+    author: profile?.name || "Tanvirul Hasan",
+    type: "profile",
+    image: siteSettings?.ogImageUrl || profile?.avatarUrl,
+    imageAlt: `${profile?.name || "Tanvirul Hasan"} — ${
+      profile?.title || "Software Quality Assurance Engineer"
+    }`,
+    keywords: [
+      profile?.name,
+      profile?.title,
+      profile?.location,
+      dynamicSkillKeywords,
+      dynamicProjectKeywords,
+    ],
+  });
 };
 
 const LEVEL_SEGMENTS: Record<Skill["level"], number> = {
@@ -145,7 +164,7 @@ function formatPeriod(start: string, end?: string, current?: boolean): string {
 }
 
 export default function HomePage() {
-  const homeData = useLoaderData<HomePageData>();
+  const homeData = useLoaderData<HomePageData & { siteUrl?: string }>();
   const {
     profile,
     siteSettings,
@@ -158,6 +177,7 @@ export default function HomePage() {
     allBlogPosts,
     testimonials,
     socials,
+    siteUrl,
   } = homeData;
 
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -168,15 +188,17 @@ export default function HomePage() {
     seedRouteCache("route:work", {
       projects: allProjects ?? projects,
       siteSettings,
+      siteUrl,
     });
     seedRouteCache("route:blog", {
       posts: allBlogPosts ?? blogPosts,
       siteSettings,
       profile,
       socials,
+      siteUrl,
     });
     for (const p of allProjects ?? projects) {
-      seedRouteCache(`route:work:${p.slug}`, { project: p, siteSettings });
+      seedRouteCache(`route:work:${p.slug}`, { project: p, siteSettings, siteUrl });
     }
     for (const post of allBlogPosts ?? blogPosts) {
       seedRouteCache(`route:blog:${post.slug}`, {
@@ -184,9 +206,10 @@ export default function HomePage() {
         siteSettings,
         profile,
         socials,
+        siteUrl,
       });
     }
-  }, [homeData, allProjects, projects, allBlogPosts, blogPosts, siteSettings, profile, socials]);
+  }, [homeData, allProjects, projects, allBlogPosts, blogPosts, siteSettings, profile, socials, siteUrl]);
 
   const totalSkills = skillsByGroup.reduce((acc, g) => acc + g.skills.length, 0);
   const currentRole = experiences.find((e) => e.current) || experiences[0];
@@ -244,6 +267,18 @@ export default function HomePage() {
 
   return (
     <div className="bg-paper text-ink">
+      <JsonLd
+        data={buildHomeJsonLd({
+          siteUrl: siteUrl || "",
+          profile,
+          siteSettings,
+          socials,
+          skillsByGroup,
+          experiences,
+          educations,
+          projects,
+        })}
+      />
       {/* 1. Hero — Split identity + orchestrated resolved test run */}
       <section id="summary" className="border-b border-border bg-panel">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
@@ -277,7 +312,11 @@ export default function HomePage() {
                 {profile.avatarUrl && (
                   <img
                     src={profile.avatarUrl}
-                    alt={`Portrait of ${profile.name}`}
+                    alt={`Portrait of ${profile.name}, ${profile.title}`}
+                    width={80}
+                    height={80}
+                    fetchPriority="high"
+                    decoding="async"
                     className="h-16 w-16 sm:h-20 sm:w-20 rounded-lg object-cover border border-border shrink-0"
                   />
                 )}

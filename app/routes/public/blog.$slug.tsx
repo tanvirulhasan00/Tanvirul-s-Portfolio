@@ -17,9 +17,11 @@ import {
   BlogAuthorSection,
   resolvePostAuthor,
 } from "~/components/public/BlogAuthorSection";
+import { JsonLd } from "~/components/seo/JsonLd";
+import { buildBlogPostJsonLd, buildSeoMeta, resolveSiteUrl } from "~/lib/seo";
 import type { BlogPost, Profile, SiteSettings, Social } from "~/types";
 
-export async function loader({ params }: LoaderFunctionArgs) {
+export async function loader({ params, request }: LoaderFunctionArgs) {
   if (!params.slug) {
     throw data("Not Found", { status: 404 });
   }
@@ -27,11 +29,14 @@ export async function loader({ params }: LoaderFunctionArgs) {
   if (!result.post) {
     throw data("Article not found", { status: 404 });
   }
-  return result as {
-    post: BlogPost;
-    siteSettings: SiteSettings;
-    profile: Profile;
-    socials: Social[];
+  return {
+    ...(result as {
+      post: BlogPost;
+      siteSettings: SiteSettings;
+      profile: Profile;
+      socials: Social[];
+    }),
+    siteUrl: resolveSiteUrl(request),
   };
 }
 
@@ -48,40 +53,57 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
   const description =
     post?.seoDescription ||
     post?.excerpt ||
-    "Software QA Engineer article about testing, automation, and development.";
+    "Software QA Engineer article about testing, automation, and web development.";
 
   const authorName =
     loaderData?.post?.authorName?.trim() || loaderData?.profile?.name || "Tanvirul Hasan";
 
-  const tags = [
-    { title },
-    { name: "description", content: description },
-    { name: "author", content: authorName },
-    { property: "og:title", content: title },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "article" },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: title },
-    { name: "twitter:description", content: description },
-  ];
-  if (post?.coverImageUrl) {
-    tags.push({ property: "og:image", content: post.coverImageUrl });
-  }
-  return tags;
+  return buildSeoMeta({
+    title,
+    description,
+    pathname: post ? `/blog/${post.slug}` : "/blog",
+    siteUrl: loaderData?.siteUrl,
+    siteName,
+    author: authorName,
+    type: "article",
+    image: post?.coverImageUrl || loaderData?.siteSettings?.ogImageUrl,
+    imageAlt: post?.title || title,
+    publishedTime: post?.publishedAt ? new Date(post.publishedAt).toISOString() : undefined,
+    modifiedTime: post
+      ? new Date(post.updatedAt || post.publishedAt).toISOString()
+      : undefined,
+    tags: post?.tags || [],
+    keywords: [
+      post?.title,
+      post?.tags,
+      authorName,
+      "Software Quality Assurance",
+      "QA Engineering Article",
+    ],
+  });
 };
 
 export default function BlogDetailPage() {
-  const { post, profile, socials } = useLoaderData<{
+  const { post, siteSettings, profile, socials, siteUrl } = useLoaderData<{
     post: BlogPost;
     siteSettings: SiteSettings;
     profile: Profile;
     socials: Social[];
+    siteUrl?: string;
   }>();
 
   const author = resolvePostAuthor(post, profile, socials);
 
   return (
     <div className="bg-paper text-ink py-12 sm:py-16 px-4 sm:px-6">
+      <JsonLd
+        data={buildBlogPostJsonLd({
+          siteUrl: siteUrl || "",
+          siteSettings,
+          post,
+          author,
+        })}
+      />
       <article className="max-w-3xl mx-auto space-y-8">
         <header className="space-y-5 border-b border-border pb-8">
           <Breadcrumb
@@ -127,6 +149,8 @@ export default function BlogDetailPage() {
             <img
               src={post.coverImageUrl}
               alt={post.title}
+              fetchPriority="high"
+              decoding="async"
               className="w-full h-auto max-h-[520px] object-cover"
             />
           </figure>

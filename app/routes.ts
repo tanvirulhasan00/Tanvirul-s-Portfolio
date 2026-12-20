@@ -33,6 +33,11 @@ export default [
   ]),
   route("admin/login", "routes/admin/login.tsx"),
 
+  // SEO resource routes (dynamic from Firestore)
+  route("robots.txt", "routes/seo/robots.txt.tsx"),
+  route("sitemap.xml", "routes/seo/sitemap.xml.tsx"),
+  route("rss.xml", "routes/seo/rss.xml.tsx"),
+
   // API routes (server-side only)
   route("api/ai-assist", "routes/api/ai-assist.tsx"),
   route("api/auth/login", "routes/api/auth.login.tsx"),

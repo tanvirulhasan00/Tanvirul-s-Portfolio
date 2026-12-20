@@ -7,7 +7,14 @@ import { getFirebaseAuth } from "~/lib/firebase/client";
 export const meta: MetaFunction = () => [
   { title: "Admin Sign In — Tanvirul Hasan" },
   { name: "description", content: "Sign in to the portfolio admin panel." },
+  { name: "robots", content: "noindex, nofollow" },
 ];
+
+export function headers() {
+  return {
+    "X-Robots-Tag": "noindex, nofollow",
+  };
+}
 
 function formatAuthError(err: unknown): string {
   const code =

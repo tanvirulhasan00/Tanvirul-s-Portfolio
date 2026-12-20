@@ -35,6 +35,16 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { Breadcrumb, type BreadcrumbItem } from "~/components/ui/breadcrumb";
 import type { AdminUser } from "~/types";
 
+export function meta() {
+  return [{ name: "robots", content: "noindex, nofollow" }];
+}
+
+export function headers() {
+  return {
+    "X-Robots-Tag": "noindex, nofollow",
+  };
+}
+
 export const loader: LoaderFunction = async ({ request }) => {
   const bootstrapAdminUid =
     process.env.ADMIN_UID?.trim() || "0iQU5d51WMbNUz29wXLUUDDSdig2";

@@ -79,7 +79,7 @@ function buildPrompt(action: AIAssistRequest["action"], input: string, context?:
 
   switch (action) {
     case "draft":
-      return `Generate a complete technical blog post as structured JSON.
+      return `Generate a complete, search-optimized technical blog post as structured JSON.
 Topic: ${context?.topic || input}
 Outline: ${context?.outline || "Create a crisp, practical structure with clear ## headings"}
 Tone: ${tone}
@@ -88,8 +88,11 @@ Notes: ${input}
 
 Requirements:
 - Start "content" directly with a sharp hook paragraph and ## headings (do not repeat the H1 title inside content).
-- Include concrete QA/testing checklists, scenarios, or code examples where relevant.
-- End with a practical takeaway.`;
+- Weave high-intent technical search keywords naturally into the title, headings, excerpt, and first paragraph (no keyword stuffing).
+- Make "slug" short, semantic, lowercase kebab-case containing the primary keyword.
+- Make "seoTitle" 50-60 characters with the primary keyword near the front, and "seoDescription" 140-155 characters with an actionable hook.
+- Make "tags" 4-6 high-intent searchable technical keywords.
+- Include concrete QA/testing checklists, scenarios, or code examples where relevant, and end with a practical takeaway.`;
 
     case "outline":
       return `Create a tight 5-section blog outline for this topic (Tone: ${tone}).
@@ -122,7 +125,12 @@ ${input.slice(0, 6000)}
 Return ONLY the excerpt text.`;
 
     case "seo":
-      return `Generate an excerpt, 3-5 topic tags, an SEO title (<=60 chars), and an SEO description (140-155 chars) for this blog post as JSON.
+      return `Generate search-optimized SEO metadata as JSON for this technical blog post:
+- "seoTitle": 50-60 characters, front-load the primary technical keyword cleanly for Google SERP click-through.
+- "seoDescription": 140-155 characters, active voice, includes primary & secondary keywords naturally.
+- "excerpt": complete 140-160 character summary without trailing ellipsis.
+- "tags": 4-6 high-intent, searchable technical topic keywords (e.g., "Software Quality Assurance", "Playwright", "API Testing", etc.).
+
 Title: ${context?.topic || "Untitled"}
 Content:
 ${input.slice(0, 8000)}`;

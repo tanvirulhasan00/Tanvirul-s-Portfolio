@@ -1,40 +1,69 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLoaderData, type ClientLoaderFunctionArgs, type MetaFunction } from "react-router";
+import {
+  Link,
+  useLoaderData,
+  type ClientLoaderFunctionArgs,
+  type LoaderFunctionArgs,
+  type MetaFunction,
+} from "react-router";
 import { ExternalLink, FileCheck2, FolderGit2, Search } from "lucide-react";
 import { getPublishedProjects } from "~/lib/server/public-data";
 import { cachedRouteLoader, seedRouteCache } from "~/lib/client-route-cache";
 import { Breadcrumb } from "~/components/ui/breadcrumb";
+import { JsonLd } from "~/components/seo/JsonLd";
+import { buildSeoMeta, buildWorkIndexJsonLd, resolveSiteUrl } from "~/lib/seo";
 import type { Project, SiteSettings } from "~/types";
 
-export async function loader() {
-  return getPublishedProjects();
+export async function loader({ request }: LoaderFunctionArgs) {
+  const result = await getPublishedProjects();
+  return {
+    ...result,
+    siteUrl: resolveSiteUrl(request),
+  };
 }
 
 export async function clientLoader({ serverLoader }: ClientLoaderFunctionArgs) {
   return cachedRouteLoader("route:work", () => serverLoader<typeof loader>());
 }
 
-export const meta: MetaFunction<typeof loader> = ({ loaderData }) => [
-  { title: `Case Files — ${loaderData?.siteSettings?.siteName || "Tanvirul Hasan"}` },
-  {
-    name: "description",
-    content:
-      "Documented test suites, QA case studies, and engineering projects by Tanvirul Hasan.",
-  },
-];
+export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
+  const siteName = loaderData?.siteSettings?.siteName || "Tanvirul Hasan";
+  const projectTech = (loaderData?.projects || []).flatMap((p) => p.technologies);
+  return buildSeoMeta({
+    title: `QA Case Files & Projects — ${siteName}`,
+    description:
+      "Inspect documented QA case files, manual & automated test suites, Selenium & Postman API verification reports, and web engineering projects by Tanvirul Hasan.",
+    pathname: "/work",
+    siteUrl: loaderData?.siteUrl,
+    siteName,
+    image: loaderData?.siteSettings?.ogImageUrl,
+    keywords: [
+      "QA Case Files",
+      "Software Testing Projects",
+      "Test Case Documentation",
+      "QA Portfolio Projects",
+      "Test Automation Case Studies",
+      projectTech,
+    ],
+  });
+};
 
 export default function WorkPage() {
-  const loaderData = useLoaderData<{ projects: Project[]; siteSettings: SiteSettings }>();
-  const { projects, siteSettings } = loaderData;
+  const loaderData = useLoaderData<{
+    projects: Project[];
+    siteSettings: SiteSettings;
+    siteUrl?: string;
+  }>();
+  const { projects, siteSettings, siteUrl } = loaderData;
   const [query, setQuery] = useState("");
   const [selectedTech, setSelectedTech] = useState<string>("all");
 
   useEffect(() => {
     seedRouteCache("route:work", loaderData);
     for (const project of projects) {
-      seedRouteCache(`route:work:${project.slug}`, { project, siteSettings });
+      seedRouteCache(`route:work:${project.slug}`, { project, siteSettings, siteUrl });
     }
-  }, [loaderData, projects, siteSettings]);
+  }, [loaderData, projects, siteSettings, siteUrl]);
 
   const allTechnologies = useMemo(() => {
     const set = new Set<string>();
@@ -57,6 +86,7 @@ export default function WorkPage() {
 
   return (
     <div className="bg-paper text-ink py-14 sm:py-20 px-4 sm:px-6">
+      <JsonLd data={buildWorkIndexJsonLd({ siteUrl: siteUrl || "", siteSettings, projects })} />
       <div className="max-w-6xl mx-auto space-y-10">
         <header className="space-y-3 border-b border-border pb-8">
           <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Case files" }]} />

@@ -121,14 +121,28 @@ export default function AdminSettingsPage({
             />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="meta-title" className="text-xs font-semibold text-ink/80">
-              SEO meta title
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="meta-title" className="text-xs font-semibold text-ink/80">
+                SEO meta title
+              </label>
+              <span
+                className={`font-mono text-[11px] ${
+                  form.metaTitle.length > 65
+                    ? "text-signal"
+                    : form.metaTitle.length >= 45
+                    ? "text-pass"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {form.metaTitle.length}/60 chars
+              </span>
+            </div>
             <input
               id="meta-title"
               value={form.metaTitle}
               onChange={(e) => setForm({ ...form, metaTitle: e.target.value })}
               className={inputCls}
+              placeholder="Tanvirul Hasan — Software Quality Assurance (SQA) Engineer"
             />
           </div>
           <div className="space-y-1.5 md:col-span-2">
@@ -144,16 +158,47 @@ export default function AdminSettingsPage({
             />
           </div>
           <div className="space-y-1.5 md:col-span-2">
-            <label htmlFor="meta-desc" className="text-xs font-semibold text-ink/80">
-              SEO meta description
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="meta-desc" className="text-xs font-semibold text-ink/80">
+                SEO meta description
+              </label>
+              <span
+                className={`font-mono text-[11px] ${
+                  form.metaDescription.length > 160
+                    ? "text-signal"
+                    : form.metaDescription.length >= 120
+                    ? "text-pass"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {form.metaDescription.length}/160 chars
+              </span>
+            </div>
             <textarea
               id="meta-desc"
               value={form.metaDescription}
               onChange={(e) => setForm({ ...form, metaDescription: e.target.value })}
               rows={3}
               className={inputCls}
+              placeholder="Include core keywords naturally (SQA Engineer, Manual & Automated Testing, Selenium, Postman API testing, Jira, TestRail)."
             />
+          </div>
+
+          {/* Live Google SERP Preview */}
+          <div className="md:col-span-2 rounded-md border border-border bg-paper/60 p-4 space-y-1.5">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              Google Search Snippet Preview
+            </p>
+            <p className="text-xs text-muted-foreground truncate">
+              tanvirul-s-portfolio-wkl2.vercel.app
+            </p>
+            <p className="text-base font-medium text-[#1a0dab] leading-snug line-clamp-1">
+              {form.metaTitle || `${form.siteName} — Software Quality Assurance (SQA) Engineer`}
+            </p>
+            <p className="text-xs text-ink/80 leading-relaxed line-clamp-2">
+              {form.metaDescription ||
+                "Add a concise 140–160 character SEO description with your primary QA & engineering keywords."}
+            </p>
           </div>
           <FileUploadField
             label="Social preview (OG) image"
@@ -205,6 +250,41 @@ export default function AdminSettingsPage({
           </button>
         </div>
       </form>
+
+      <div className="rounded-lg border border-border bg-panel p-5 space-y-3">
+        <h2 className="font-display font-semibold text-ink text-sm">
+          Technical SEO & Search Discovery
+        </h2>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Your portfolio automatically serves dynamic JSON-LD structured data, canonical URLs, Open Graph cards, keyword tags (synced from your Skills, Projects, and Blog tags), and search engine feeds:
+        </p>
+        <div className="flex flex-wrap gap-2 text-xs font-mono">
+          <a
+            href="/sitemap.xml"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded border border-border bg-paper px-2.5 py-1 text-pass hover:underline"
+          >
+            /sitemap.xml
+          </a>
+          <a
+            href="/robots.txt"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded border border-border bg-paper px-2.5 py-1 text-pass hover:underline"
+          >
+            /robots.txt
+          </a>
+          <a
+            href="/rss.xml"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded border border-border bg-paper px-2.5 py-1 text-pass hover:underline"
+          >
+            /rss.xml
+          </a>
+        </div>
+      </div>
 
       <div className="rounded-lg border border-border bg-panel p-5">
         <h2 className="font-display font-semibold text-ink text-sm">Admin allowlist</h2>

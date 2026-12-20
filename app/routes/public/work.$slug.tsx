@@ -12,9 +12,11 @@ import { ArrowLeft, ExternalLink, FolderGit2, FileCheck2 } from "lucide-react";
 import { getPublishedProjectBySlug } from "~/lib/server/public-data";
 import { cachedRouteLoader } from "~/lib/client-route-cache";
 import { Breadcrumb } from "~/components/ui/breadcrumb";
+import { JsonLd } from "~/components/seo/JsonLd";
+import { buildProjectDetailJsonLd, buildSeoMeta, resolveSiteUrl } from "~/lib/seo";
 import type { Project, SiteSettings } from "~/types";
 
-export async function loader({ params }: LoaderFunctionArgs) {
+export async function loader({ params, request }: LoaderFunctionArgs) {
   if (!params.slug) {
     throw data("Not Found", { status: 404 });
   }
@@ -22,7 +24,10 @@ export async function loader({ params }: LoaderFunctionArgs) {
   if (!result.project) {
     throw data("Case file not found", { status: 404 });
   }
-  return result as { project: Project; siteSettings: SiteSettings };
+  return {
+    ...(result as { project: Project; siteSettings: SiteSettings }),
+    siteUrl: resolveSiteUrl(request),
+  };
 }
 
 export async function clientLoader({ params, serverLoader }: ClientLoaderFunctionArgs) {
@@ -38,23 +43,43 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
   const description =
     project?.shortDescription || "Project case file by Tanvirul Hasan, Software QA Engineer.";
 
-  return [
-    { title },
-    { name: "description", content: description },
-    { property: "og:title", content: title },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "article" },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: title },
-    { name: "twitter:description", content: description },
-  ];
+  return buildSeoMeta({
+    title,
+    description,
+    pathname: project ? `/work/${project.slug}` : "/work",
+    siteUrl: loaderData?.siteUrl,
+    siteName,
+    type: "article",
+    image: project?.coverImageUrl || loaderData?.siteSettings?.ogImageUrl,
+    imageAlt: project ? `${project.title} — QA Case File` : title,
+    publishedTime: project?.createdAt ? new Date(project.createdAt).toISOString() : undefined,
+    modifiedTime: project?.updatedAt ? new Date(project.updatedAt).toISOString() : undefined,
+    tags: project?.technologies || [],
+    keywords: [
+      project?.title,
+      project?.technologies,
+      "QA Case Study",
+      "Software Testing Case File",
+    ],
+  });
 };
 
 export default function WorkDetailPage() {
-  const { project } = useLoaderData<{ project: Project; siteSettings: SiteSettings }>();
+  const { project, siteSettings, siteUrl } = useLoaderData<{
+    project: Project;
+    siteSettings: SiteSettings;
+    siteUrl?: string;
+  }>();
 
   return (
     <div className="bg-paper text-ink py-12 sm:py-16 px-4 sm:px-6">
+      <JsonLd
+        data={buildProjectDetailJsonLd({
+          siteUrl: siteUrl || "",
+          siteSettings,
+          project,
+        })}
+      />
       <article className="max-w-4xl mx-auto space-y-10">
         <header className="space-y-5 border-b border-border pb-8">
           <Breadcrumb
@@ -125,6 +150,8 @@ export default function WorkDetailPage() {
             <img
               src={project.coverImageUrl}
               alt={`${project.title} cover preview`}
+              fetchPriority="high"
+              decoding="async"
               className="w-full h-auto max-h-[520px] object-cover"
             />
           </figure>
