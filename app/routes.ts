@@ -38,4 +38,5 @@ export default [
   route("api/auth/login", "routes/api/auth.login.tsx"),
   route("api/auth/logout", "routes/api/auth.logout.tsx"),
   route("api/auth/session", "routes/api/auth.session.tsx"),
+  route("api/cache/revalidate", "routes/api/cache.revalidate.tsx"),
 ] satisfies RouteConfig;

@@ -1,10 +1,23 @@
-import { data, Link, useLoaderData, type LoaderFunctionArgs, type MetaFunction } from "react-router";
+import {
+  data,
+  Link,
+  useLoaderData,
+  type ClientLoaderFunctionArgs,
+  type LoaderFunctionArgs,
+  type MetaFunction,
+} from "react-router";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowLeft } from "lucide-react";
 import { getPublishedBlogPostBySlug } from "~/lib/server/public-data";
+import { cachedRouteLoader } from "~/lib/client-route-cache";
 import { Breadcrumb } from "~/components/ui/breadcrumb";
-import type { BlogPost, SiteSettings } from "~/types";
+import {
+  BlogAuthorByline,
+  BlogAuthorSection,
+  resolvePostAuthor,
+} from "~/components/public/BlogAuthorSection";
+import type { BlogPost, Profile, SiteSettings, Social } from "~/types";
 
 export async function loader({ params }: LoaderFunctionArgs) {
   if (!params.slug) {
@@ -14,7 +27,18 @@ export async function loader({ params }: LoaderFunctionArgs) {
   if (!result.post) {
     throw data("Article not found", { status: 404 });
   }
-  return result as { post: BlogPost; siteSettings: SiteSettings };
+  return result as {
+    post: BlogPost;
+    siteSettings: SiteSettings;
+    profile: Profile;
+    socials: Social[];
+  };
+}
+
+export async function clientLoader({ params, serverLoader }: ClientLoaderFunctionArgs) {
+  return cachedRouteLoader(`route:blog:${params.slug || ""}`, () =>
+    serverLoader<typeof loader>()
+  );
 }
 
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
@@ -26,9 +50,13 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
     post?.excerpt ||
     "Software QA Engineer article about testing, automation, and development.";
 
+  const authorName =
+    loaderData?.post?.authorName?.trim() || loaderData?.profile?.name || "Tanvirul Hasan";
+
   const tags = [
     { title },
     { name: "description", content: description },
+    { name: "author", content: authorName },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:type", content: "article" },
@@ -43,12 +71,19 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 };
 
 export default function BlogDetailPage() {
-  const { post } = useLoaderData<{ post: BlogPost; siteSettings: SiteSettings }>();
+  const { post, profile, socials } = useLoaderData<{
+    post: BlogPost;
+    siteSettings: SiteSettings;
+    profile: Profile;
+    socials: Social[];
+  }>();
+
+  const author = resolvePostAuthor(post, profile, socials);
 
   return (
     <div className="bg-paper text-ink py-12 sm:py-16 px-4 sm:px-6">
       <article className="max-w-3xl mx-auto space-y-8">
-        <header className="space-y-4 border-b border-border pb-8">
+        <header className="space-y-5 border-b border-border pb-8">
           <Breadcrumb
             items={[
               { label: "Home", to: "/" },
@@ -56,17 +91,6 @@ export default function BlogDetailPage() {
               { label: post.title },
             ]}
           />
-
-          <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-muted-foreground">
-            <time dateTime={new Date(post.publishedAt).toISOString()}>
-              {new Date(post.publishedAt).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
-            </time>
-            <span>{post.readTime} min read</span>
-          </div>
 
           <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-ink leading-tight">
             {post.title}
@@ -77,6 +101,12 @@ export default function BlogDetailPage() {
               {post.excerpt}
             </p>
           )}
+
+          <BlogAuthorByline
+            author={author}
+            publishedAt={post.publishedAt}
+            readTime={post.readTime}
+          />
 
           {post.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5 pt-1">
@@ -107,6 +137,8 @@ export default function BlogDetailPage() {
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
           </div>
         </div>
+
+        <BlogAuthorSection author={author} variant="full" />
 
         <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-4">
           <Link

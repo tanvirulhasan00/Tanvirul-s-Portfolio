@@ -158,6 +158,10 @@ rules_version = '2';
 //   - readTime: int (required, 1..240)
 //   - publishedAt: timestamp | positive int (required)
 //   - authorId: string (required, 1..128, immutable on update)
+//   - authorName: string (optional, 0..120)
+//   - authorTitle: string (optional, 0..160)
+//   - authorBio: string (optional, 0..1000)
+//   - authorAvatarUrl: string (optional, empty or valid http(s) URL <= 2048)
 //   - seoTitle: string (optional, 0..120)
 //   - seoDescription: string (optional, 0..300)
 //   - isPublished: bool (required)
@@ -497,7 +501,8 @@ service cloud.firestore {
     function isValidBlogPost(data) {
       return hasOnlyAllowedFields([
           'id', 'slug', 'title', 'excerpt', 'content', 'coverImageUrl',
-          'tags', 'readTime', 'publishedAt', 'authorId', 'seoTitle',
+          'tags', 'readTime', 'publishedAt', 'authorId', 'authorName',
+          'authorTitle', 'authorBio', 'authorAvatarUrl', 'seoTitle',
           'seoDescription', 'isPublished', 'order', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
@@ -515,6 +520,10 @@ service cloud.firestore {
         data.readTime is int && data.readTime >= 1 && data.readTime <= 240 &&
         isValidTimestamp(data.publishedAt) &&
         isValidString(data.authorId, 1, 128) &&
+        isValidOptionalString(data, 'authorName', 0, 120) &&
+        isValidOptionalString(data, 'authorTitle', 0, 160) &&
+        isValidOptionalString(data, 'authorBio', 0, 1000) &&
+        isValidOptionalUrl(data, 'authorAvatarUrl') &&
         isValidOptionalString(data, 'seoTitle', 0, 120) &&
         isValidOptionalString(data, 'seoDescription', 0, 300);
     }

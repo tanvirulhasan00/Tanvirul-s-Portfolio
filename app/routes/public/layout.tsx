@@ -1,5 +1,13 @@
 import { useEffect } from "react";
-import { Outlet, Link, NavLink, useLocation, useLoaderData, useNavigation } from "react-router";
+import {
+  Outlet,
+  Link,
+  NavLink,
+  useLocation,
+  useLoaderData,
+  useNavigation,
+  type ShouldRevalidateFunctionArgs,
+} from "react-router";
 import { Download, Menu, X } from "lucide-react";
 import { getPublicLayoutData, type PublicLayoutData } from "~/lib/server/public-data";
 import { useAppDispatch, useAppSelector } from "~/store/hooks";
@@ -8,6 +16,15 @@ import { SocialIcon } from "~/components/public/SocialIcon";
 
 export async function loader() {
   return getPublicLayoutData();
+}
+
+// Don't re-fetch header/footer layout data on every public page transition
+export function shouldRevalidate({
+  formMethod,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+  if (!formMethod) return false;
+  return defaultShouldRevalidate;
 }
 
 export default function PublicLayout() {
@@ -89,6 +106,7 @@ export default function PublicLayout() {
           <div className="flex h-16 items-center justify-between gap-4">
             <Link
               to="/"
+              prefetch="intent"
               className="flex items-center gap-2.5 font-display font-bold text-lg tracking-tight text-ink hover:text-pass transition-colors"
             >
               <span
@@ -105,9 +123,9 @@ export default function PublicLayout() {
                   to={link.href}
                   end={link.end}
                   prefetch="intent"
-                  className={({ isActive }) =>
+                  className={({ isActive, isPending }) =>
                     `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                      isActive
+                      isActive || isPending
                         ? "text-pass bg-pass/8"
                         : "text-muted-foreground hover:text-ink hover:bg-muted/70"
                     }`

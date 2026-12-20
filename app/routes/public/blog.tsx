@@ -1,12 +1,18 @@
-import { useMemo, useState } from "react";
-import { Link, useLoaderData, type MetaFunction } from "react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLoaderData, type ClientLoaderFunctionArgs, type MetaFunction } from "react-router";
 import { Search } from "lucide-react";
 import { getPublishedBlogPosts } from "~/lib/server/public-data";
+import { cachedRouteLoader, seedRouteCache } from "~/lib/client-route-cache";
 import { Breadcrumb } from "~/components/ui/breadcrumb";
-import type { BlogPost, SiteSettings } from "~/types";
+import { BlogAuthorSection, resolvePostAuthor } from "~/components/public/BlogAuthorSection";
+import type { BlogPost, Profile, SiteSettings, Social } from "~/types";
 
 export async function loader() {
   return getPublishedBlogPosts();
+}
+
+export async function clientLoader({ serverLoader }: ClientLoaderFunctionArgs) {
+  return cachedRouteLoader("route:blog", () => serverLoader<typeof loader>());
 }
 
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => [
@@ -19,9 +25,27 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => [
 ];
 
 export default function BlogPage() {
-  const { posts } = useLoaderData<{ posts: BlogPost[]; siteSettings: SiteSettings }>();
+  const loaderData = useLoaderData<{
+    posts: BlogPost[];
+    siteSettings: SiteSettings;
+    profile: Profile;
+    socials: Social[];
+  }>();
+  const { posts, siteSettings, profile, socials } = loaderData;
   const [query, setQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState("all");
+
+  useEffect(() => {
+    seedRouteCache("route:blog", loaderData);
+    for (const post of posts) {
+      seedRouteCache(`route:blog:${post.slug}`, {
+        post,
+        siteSettings,
+        profile,
+        socials,
+      });
+    }
+  }, [loaderData, posts, siteSettings, profile, socials]);
 
   const allTags = useMemo(() => {
     const set = new Set<string>();
@@ -54,6 +78,11 @@ export default function BlogPage() {
             Notes on software quality assurance, test design, automation patterns, and full-stack engineering.
           </p>
         </header>
+
+        <BlogAuthorSection
+          author={resolvePostAuthor({}, profile, socials)}
+          variant="compact"
+        />
 
         {posts.length > 0 && (
           <search aria-label="Filter articles" className="space-y-4">
@@ -172,11 +201,15 @@ export default function BlogPage() {
                         })}
                       </time>
                       <span>{post.readTime} min read</span>
+                      {post.authorName?.trim() && (
+                        <span>By {post.authorName.trim()}</span>
+                      )}
                     </div>
 
                     <h2 className="font-display text-2xl font-bold text-ink leading-snug">
                       <Link
                         to={`/blog/${post.slug}`}
+                        prefetch="intent"
                         className="hover:text-pass transition-colors"
                       >
                         {post.title}

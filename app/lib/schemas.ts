@@ -97,7 +97,11 @@ export const blogPostSchema = z.object({
   readTime: z.number().int().min(1),
   publishedAt: z.number().int().positive(),
   authorId: z.string().min(1),
-  seoTitle: z.string().max(60).optional().or(z.literal("")),
+  authorName: z.string().max(120).optional().or(z.literal("")),
+  authorTitle: z.string().max(160).optional().or(z.literal("")),
+  authorBio: z.string().max(1000).optional().or(z.literal("")),
+  authorAvatarUrl: z.string().url().optional().or(z.literal("")),
+  seoTitle: z.string().max(120).optional().or(z.literal("")),
   seoDescription: z.string().max(160).optional().or(z.literal("")),
 });
 

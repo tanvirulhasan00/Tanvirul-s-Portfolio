@@ -16,21 +16,25 @@ interface HeroTestRunProps {
   availability: "available" | "busy";
 }
 
+let hasPlayedSuiteOnce = false;
+
 export function HeroTestRun({ checks, subjectName, availability }: HeroTestRunProps) {
   const prefersReducedMotion = useReducedMotion();
   const [completedCount, setCompletedCount] = useState<number>(checks.length);
   const [runKey, setRunKey] = useState<number>(0);
   const [hasMounted, setHasMounted] = useState(false);
 
-  // SSR starts fully resolved so initial HTML is complete and never flashes empty.
-  // On first client mount (when reduced motion is off), run the orchestrated sequence once.
+  // SSR starts fully resolved so initial HTML is complete.
+  // Play the orchestrated suite animation once on first visit (or when Replay is clicked),
+  // keeping repeat visits back to Overview instant.
   useEffect(() => {
     setHasMounted(true);
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || (hasPlayedSuiteOnce && runKey === 0)) {
       setCompletedCount(checks.length);
       return;
     }
 
+    hasPlayedSuiteOnce = true;
     setCompletedCount(0);
     const timers: ReturnType<typeof setTimeout>[] = [];
     checks.forEach((_, idx) => {

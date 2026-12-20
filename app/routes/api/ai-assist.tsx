@@ -1,11 +1,11 @@
 import { type ActionFunctionArgs } from "react-router";
-import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { getSessionFromCookie } from "~/lib/server/auth";
-import type { AIAssistRequest, AIAssistResponse } from "~/types";
+import { generateWithGemini, getGeminiApiKey } from "~/lib/server/gemini";
+import type { AIAssistRequest, AIAssistResponse, AIAssistStructuredDraft } from "~/types";
 
 const aiRequestSchema = z.object({
-  action: z.enum(["draft", "rewrite", "grammar", "excerpt"]),
+  action: z.enum(["draft", "outline", "rewrite", "grammar", "excerpt", "seo"]),
   input: z.string().trim().min(1, "Input text is required").max(30000),
   context: z
     .object({
@@ -18,72 +18,116 @@ const aiRequestSchema = z.object({
     .optional(),
 });
 
-const SYSTEM_PROMPT = `You are an expert technical writer assisting a Software Quality Assurance Engineer in crafting blog posts. Your writing should be:
-- Clear, precise, and technically accurate
-- Professional yet accessible
-- Well-structured with logical flow
-- Action-oriented with concrete examples
-- Free of fluff and marketing speak
+const SYSTEM_PROMPT = `You are a concise, senior technical writer helping Tanvirul Hasan (a Software Quality Assurance Engineer who also builds full-stack web apps) author high-signal engineering blog posts.
+Guidelines:
+- Write clear, concrete, technically accurate prose with practical examples (test cases, code snippets, checklists).
+- Zero fluff, zero filler intros ("In today's fast-paced world..."), zero marketing clichés.
+- Use clean Markdown headings (## and ###), bullet lists, and fenced code blocks where useful.
+- Follow the requested tone, length, and output format strictly.`;
 
-Follow the user's requested tone, length, and formatting instructions exactly.`;
+const DRAFT_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    title: { type: "STRING", description: "Clear, specific article title (40-75 chars)" },
+    slug: { type: "STRING", description: "URL-friendly lowercase kebab-case slug" },
+    excerpt: {
+      type: "STRING",
+      description: "Complete 140-160 character summary in active voice without trailing ellipsis",
+    },
+    tags: {
+      type: "ARRAY",
+      items: { type: "STRING" },
+      description: "3 to 5 concise topic tags",
+    },
+    seoTitle: { type: "STRING", description: "SEO meta title under 60 characters" },
+    seoDescription: { type: "STRING", description: "SEO meta description 140-155 characters" },
+    content: {
+      type: "STRING",
+      description: "Full Markdown article body starting directly with the intro or first ## section (no duplicate # H1 title)",
+    },
+  },
+  required: ["title", "slug", "excerpt", "tags", "seoTitle", "seoDescription", "content"],
+};
 
-const PROMPTS = {
-  draft: (input: string, context?: AIAssistRequest["context"]) => `
-Write a complete blog post draft based on the following:
+const SEO_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    excerpt: { type: "STRING", description: "Complete 140-160 character summary in active voice" },
+    tags: { type: "ARRAY", items: { type: "STRING" }, description: "3 to 5 concise topic tags" },
+    seoTitle: { type: "STRING", description: "SEO meta title under 60 characters" },
+    seoDescription: { type: "STRING", description: "SEO meta description 140-155 characters" },
+  },
+  required: ["excerpt", "tags", "seoTitle", "seoDescription"],
+};
 
-Topic: ${context?.topic || "Not specified"}
-Outline: ${context?.outline || "Not provided - create a logical structure"}
-Tone: ${context?.tone || "professional"}
-Target Length: ${context?.length || "medium"}
+function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function buildPrompt(action: AIAssistRequest["action"], input: string, context?: AIAssistRequest["context"]): string {
+  const tone = context?.tone || "professional";
+  const wordTarget =
+    context?.length === "short"
+      ? "600-900"
+      : context?.length === "long"
+      ? "1600-2200"
+      : "1000-1400";
+
+  switch (action) {
+    case "draft":
+      return `Generate a complete technical blog post as structured JSON.
+Topic: ${context?.topic || input}
+Outline: ${context?.outline || "Create a crisp, practical structure with clear ## headings"}
+Tone: ${tone}
+Target body length: ${wordTarget} words
+Notes: ${input}
 
 Requirements:
-- Include a compelling title on the first line (Markdown # heading)
-- Write an engaging introduction that hooks the reader
-- Structure with clear headings (##)
-- Include code examples or technical details where relevant
-- End with a strong conclusion and practical takeaway
-- Target approximately ${context?.length === "short" ? "800-1200" : context?.length === "long" ? "2000-3000" : "1500-2000"} words
+- Start "content" directly with a sharp hook paragraph and ## headings (do not repeat the H1 title inside content).
+- Include concrete QA/testing checklists, scenarios, or code examples where relevant.
+- End with a practical takeaway.`;
 
-Content/notes from user:
-${input}
-`,
+    case "outline":
+      return `Create a tight 5-section blog outline for this topic (Tone: ${tone}).
+Topic: ${context?.topic || input}
 
-  rewrite: (input: string, context?: AIAssistRequest["context"]) => `
-Rewrite the following content to improve clarity, flow, and impact while maintaining the original meaning:
+Return a numbered Markdown list with each section title and 1 brief bullet of what to cover. Keep it concise (under 150 words).`;
 
-Tone: ${context?.tone || "professional"}
-Target Length: ${context?.length || "medium"}
+    case "rewrite":
+      return `Rewrite the following text to improve clarity, precision, and technical punch while preserving its exact meaning and Markdown formatting.
+Tone: ${tone}
 
-Original content:
+Text to rewrite:
 ${input}
 
-${context?.existingContent ? `Additional context (surrounding content):\n${context.existingContent}` : ""}
+Return ONLY the rewritten text (no preamble or commentary).`;
 
-Return only the rewritten version.
-`,
+    case "grammar":
+      return `Fix grammar, spelling, and punctuation errors in the following text while preserving its original voice, structure, and Markdown formatting. Do not rephrase sentences that are already correct.
 
-  grammar: (input: string) => `
-Fix grammar, spelling, punctuation, and syntax errors in the following text. Preserve the original tone, style, and meaning exactly. Only correct errors — do not rewrite or rephrase unless something is grammatically incorrect.
-
-Text to fix:
+Text:
 ${input}
 
-Return only the corrected version.
-`,
+Return ONLY the corrected text.`;
 
-  excerpt: (input: string) => `
-Generate a compelling blog post excerpt (meta description) from the following content. The excerpt should:
-- Be 145-160 characters max (for SEO)
-- Capture the main value proposition
-- Be written in active voice
-- End as a complete thought without trailing ellipsis
+    case "excerpt":
+      return `Write a single compelling excerpt (140-160 characters, active voice, complete sentence, no trailing "...") summarizing this article:
 
+${input.slice(0, 6000)}
+
+Return ONLY the excerpt text.`;
+
+    case "seo":
+      return `Generate an excerpt, 3-5 topic tags, an SEO title (<=60 chars), and an SEO description (140-155 chars) for this blog post as JSON.
+Title: ${context?.topic || "Untitled"}
 Content:
-${input}
-
-Return only the excerpt text.
-`,
-};
+${input.slice(0, 8000)}`;
+  }
+}
 
 export async function action({ request }: ActionFunctionArgs) {
   if (request.method !== "POST") {
@@ -95,10 +139,9 @@ export async function action({ request }: ActionFunctionArgs) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey || apiKey.includes("dummykey")) {
+  if (!getGeminiApiKey()) {
     return Response.json(
-      { error: "ANTHROPIC_API_KEY is not configured on the server." },
+      { error: "GEMINI_API_KEY is not configured on the server." },
       { status: 503 }
     );
   }
@@ -113,35 +156,71 @@ export async function action({ request }: ActionFunctionArgs) {
     }
 
     const { action: assistAction, input, context } = parsed.data;
-    const prompt = PROMPTS[assistAction];
-    const anthropic = new Anthropic({ apiKey });
-    const model = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5-20250929";
+    const draftModel = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
+    const liteModel = process.env.GEMINI_LITE_MODEL?.trim() || "gemini-3.1-flash-lite";
 
-    const message = await anthropic.messages.create({
-      model,
-      max_tokens: assistAction === "draft" ? 4096 : 2048,
-      system: SYSTEM_PROMPT,
-      messages: [
-        {
-          role: "user",
-          content: prompt(input, context),
-        },
-      ],
+    // Route heavy structured drafts to Gemini 3.5 Flash Lite and fast micro-edits to 3.1 Flash Lite
+    const isStructuredDraft = assistAction === "draft";
+    const isStructuredSeo = assistAction === "seo";
+    const models = isStructuredDraft
+      ? [draftModel, liteModel]
+      : [liteModel, draftModel];
+
+    const maxOutputTokens =
+      assistAction === "draft"
+        ? context?.length === "long"
+          ? 4096
+          : context?.length === "short"
+          ? 1800
+          : 2800
+        : assistAction === "rewrite" || assistAction === "grammar"
+        ? 2048
+        : 512;
+
+    const result = await generateWithGemini({
+      systemInstruction: SYSTEM_PROMPT,
+      prompt: buildPrompt(assistAction, input, context),
+      models,
+      maxOutputTokens,
+      temperature: assistAction === "grammar" ? 0.2 : assistAction === "seo" || assistAction === "excerpt" ? 0.4 : 0.65,
+      responseMimeType: isStructuredDraft || isStructuredSeo ? "application/json" : "text/plain",
+      responseSchema: isStructuredDraft
+        ? DRAFT_RESPONSE_SCHEMA
+        : isStructuredSeo
+        ? SEO_RESPONSE_SCHEMA
+        : undefined,
     });
 
-    const output = message.content
-      .filter((block) => block.type === "text")
-      .map((block) => block.text)
-      .join("\n");
+    let structured: AIAssistStructuredDraft | undefined;
+    let output = result.text;
+
+    if (isStructuredDraft || isStructuredSeo) {
+      try {
+        const json = JSON.parse(result.text) as AIAssistStructuredDraft;
+        structured = {
+          title: json.title?.trim(),
+          slug: json.slug ? slugify(json.slug) : json.title ? slugify(json.title) : undefined,
+          excerpt: json.excerpt?.trim(),
+          tags: Array.isArray(json.tags)
+            ? json.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 8)
+            : undefined,
+          seoTitle: json.seoTitle?.trim().slice(0, 120),
+          seoDescription: json.seoDescription?.trim().slice(0, 160),
+          content: json.content?.trim(),
+        };
+        output = structured.content || structured.excerpt || result.text;
+      } catch {
+        // Fallback cleanly to raw output if JSON parsing fails unexpectedly
+        output = result.text;
+      }
+    }
 
     const response: AIAssistResponse = {
-      output: output.trim(),
-      usage: message.usage
-        ? {
-            inputTokens: message.usage.input_tokens,
-            outputTokens: message.usage.output_tokens,
-          }
-        : undefined,
+      output,
+      structured,
+      model: result.model,
+      durationMs: result.durationMs,
+      usage: result.usage,
     };
 
     return Response.json(response);

@@ -1,8 +1,16 @@
-import { data, Link, useLoaderData, type LoaderFunctionArgs, type MetaFunction } from "react-router";
+import {
+  data,
+  Link,
+  useLoaderData,
+  type ClientLoaderFunctionArgs,
+  type LoaderFunctionArgs,
+  type MetaFunction,
+} from "react-router";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowLeft, ExternalLink, FolderGit2, FileCheck2 } from "lucide-react";
 import { getPublishedProjectBySlug } from "~/lib/server/public-data";
+import { cachedRouteLoader } from "~/lib/client-route-cache";
 import { Breadcrumb } from "~/components/ui/breadcrumb";
 import type { Project, SiteSettings } from "~/types";
 
@@ -15,6 +23,12 @@ export async function loader({ params }: LoaderFunctionArgs) {
     throw data("Case file not found", { status: 404 });
   }
   return result as { project: Project; siteSettings: SiteSettings };
+}
+
+export async function clientLoader({ params, serverLoader }: ClientLoaderFunctionArgs) {
+  return cachedRouteLoader(`route:work:${params.slug || ""}`, () =>
+    serverLoader<typeof loader>()
+  );
 }
 
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {

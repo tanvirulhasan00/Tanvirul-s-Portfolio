@@ -13,7 +13,9 @@ import {
   FALLBACK_PROFILE,
   FALLBACK_PROJECTS,
   FALLBACK_SKILLS_BY_GROUP,
+  FALLBACK_SOCIALS,
 } from "../app/lib/fallback-data.ts";
+import { resolvePostAuthor } from "../app/lib/blog-author.ts";
 
 describe("Zod validation schemas", () => {
   it("accepts a valid contact message", () => {
@@ -107,5 +109,38 @@ describe("Seed fallback data integrity", () => {
     for (const p of FALLBACK_PROJECTS) {
       assert.match(p.slug, /^[a-z0-9-]+$/);
     }
+  });
+});
+
+describe("Blog author resolution", () => {
+  it("falls back automatically to profile info when manual authorName is empty", () => {
+    const resolved = resolvePostAuthor(
+      { authorName: "   ", authorTitle: "", authorBio: "", authorAvatarUrl: "" },
+      FALLBACK_PROFILE,
+      FALLBACK_SOCIALS
+    );
+    assert.equal(resolved.isCustom, false);
+    assert.equal(resolved.name, FALLBACK_PROFILE.name);
+    assert.equal(resolved.title, FALLBACK_PROFILE.title);
+    assert.equal(resolved.socials.length, FALLBACK_SOCIALS.length);
+  });
+
+  it("uses manual author info when authorName is provided", () => {
+    const resolved = resolvePostAuthor(
+      {
+        authorName: "Ayesha Rahman",
+        authorTitle: "Guest QA Lead",
+        authorBio: "Specializes in API contract testing.",
+        authorAvatarUrl: "https://example.com/ayesha.png",
+      },
+      FALLBACK_PROFILE,
+      FALLBACK_SOCIALS
+    );
+    assert.equal(resolved.isCustom, true);
+    assert.equal(resolved.name, "Ayesha Rahman");
+    assert.equal(resolved.title, "Guest QA Lead");
+    assert.equal(resolved.summary, "Specializes in API contract testing.");
+    assert.equal(resolved.avatarUrl, "https://example.com/ayesha.png");
+    assert.equal(resolved.socials.length, 0);
   });
 });

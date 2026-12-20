@@ -65,11 +65,13 @@ describe("Portfolio SSR routes & security guards", () => {
     assert.equal(res.status, 404);
   });
 
-  it("renders /blog index cleanly", async () => {
+  it("renders /blog index cleanly with author info", async () => {
     const res = await handleRequest(new Request("http://localhost/blog"));
     assert.equal(res.status, 200);
     const html = await res.text();
     assert.match(html, /Writing &amp; field notes/);
+    assert.match(html, /aria-label="About the author"/);
+    assert.match(html, /Written by (?:<!-- -->)?Tanvirul Hasan/);
   });
 
   it("redirects unauthenticated /admin requests to /admin/login", async () => {

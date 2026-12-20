@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Sparkles, Loader2, Eye } from "lucide-react";
+import { Sparkles, Loader2, Eye, Undo2 } from "lucide-react";
 import { firestoreService } from "~/lib/firestore";
 import { FileUploadField } from "~/components/admin/FileUploadField";
 import { FirestoreErrorBanner } from "~/components/admin/FirestoreErrorBanner";
 import { toast } from "~/components/ui/toast";
+import type { AIAssistResponse } from "~/types";
 
 export { AdminHydrateFallback as HydrateFallback } from "~/components/admin/AdminHydrateFallback";
 
@@ -27,6 +28,22 @@ export async function clientLoader({ params }: { params: { id: string } }) {
 }
 clientLoader.hydrate = true as const;
 
+type EditFormState = {
+  title: string;
+  slug: string;
+  tags: string;
+  excerpt: string;
+  content: string;
+  isPublished: boolean;
+  coverImageUrl: string;
+  authorName: string;
+  authorTitle: string;
+  authorBio: string;
+  authorAvatarUrl: string;
+  seoTitle: string;
+  seoDescription: string;
+};
+
 export default function EditBlogPage({
   loaderData,
 }: {
@@ -34,11 +51,15 @@ export default function EditBlogPage({
 }) {
   const { id } = useParams();
   const navigate = useNavigate();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
   const initial = loaderData?.post;
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [aiBusy, setAiBusy] = useState<string | null>(null);
+  const [aiMeta, setAiMeta] = useState<string | null>(null);
+  const [previousForm, setPreviousForm] = useState<EditFormState | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<EditFormState>({
     title: initial?.title || "",
     slug: initial?.slug || "",
     tags: Array.isArray(initial?.tags) ? initial.tags.join(", ") : "",
@@ -46,6 +67,10 @@ export default function EditBlogPage({
     content: initial?.content || "",
     isPublished: !!initial?.isPublished,
     coverImageUrl: initial?.coverImageUrl || "",
+    authorName: initial?.authorName || "",
+    authorTitle: initial?.authorTitle || "",
+    authorBio: initial?.authorBio || "",
+    authorAvatarUrl: initial?.authorAvatarUrl || "",
     seoTitle: initial?.seoTitle || "",
     seoDescription: initial?.seoDescription || "",
   });
@@ -61,32 +86,91 @@ export default function EditBlogPage({
       content: p.content || "",
       isPublished: !!p.isPublished,
       coverImageUrl: p.coverImageUrl || "",
+      authorName: p.authorName || "",
+      authorTitle: p.authorTitle || "",
+      authorBio: p.authorBio || "",
+      authorAvatarUrl: p.authorAvatarUrl || "",
       seoTitle: p.seoTitle || "",
       seoDescription: p.seoDescription || "",
     });
   }, [loaderData?.post]);
 
-  const handleAI = async (action: "rewrite" | "grammar" | "excerpt") => {
-    const input = action === "excerpt" ? form.content || form.title : form.content;
+  const handleAI = async (action: "rewrite" | "grammar" | "seo") => {
+    const el = textareaRef.current;
+    const hasSelection =
+      action !== "seo" && el && !previewMode && el.selectionStart !== el.selectionEnd;
+    const selectedText = hasSelection
+      ? form.content.slice(el.selectionStart, el.selectionEnd)
+      : "";
+    const input =
+      action === "seo"
+        ? form.content || form.title
+        : selectedText.trim()
+        ? selectedText
+        : form.content;
+
     if (!input?.trim()) {
       toast.add({ title: "Add content first", type: "warning" });
       return;
     }
-    setIsGenerating(true);
+
+    setAiBusy(
+      action === "seo"
+        ? "Updating SEO & excerpt..."
+        : hasSelection
+        ? action === "grammar"
+          ? "Fixing selection..."
+          : "Rewriting selection..."
+        : action === "grammar"
+        ? "Fixing grammar..."
+        : "Rewriting..."
+    );
+
     try {
       const res = await fetch("/api/ai-assist", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action,
           input,
-          context: { existingContent: form.content, topic: form.title },
+          context: { topic: form.title },
         }),
       });
-      const data = await res.json();
+      const data = (await res.json().catch(() => ({}))) as AIAssistResponse & { error?: string };
       if (!res.ok) throw new Error(data.error || "AI assist failed");
-      if (action === "excerpt") setForm((p) => ({ ...p, excerpt: data.output }));
-      else setForm((p) => ({ ...p, content: data.output }));
+
+      setPreviousForm(form);
+      const totalTokens = data.usage ? data.usage.inputTokens + data.usage.outputTokens : null;
+      setAiMeta(
+        [
+          data.model,
+          data.durationMs ? `${(data.durationMs / 1000).toFixed(1)}s` : null,
+          totalTokens ? `${totalTokens.toLocaleString()} tokens` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      );
+
+      if (action === "seo" && data.structured) {
+        const s = data.structured;
+        setForm((p) => ({
+          ...p,
+          excerpt: s.excerpt || p.excerpt,
+          tags: s.tags?.length ? s.tags.join(", ") : p.tags,
+          seoTitle: s.seoTitle || p.seoTitle,
+          seoDescription: s.seoDescription || p.seoDescription,
+        }));
+      } else if (hasSelection && el) {
+        const start = el.selectionStart;
+        const end = el.selectionEnd;
+        setForm((p) => ({
+          ...p,
+          content: p.content.slice(0, start) + data.output + p.content.slice(end),
+        }));
+      } else {
+        setForm((p) => ({ ...p, content: data.output }));
+      }
       toast.add({ title: "AI update applied", type: "success" });
     } catch (e) {
       toast.add({
@@ -95,7 +179,7 @@ export default function EditBlogPage({
         type: "error",
       });
     } finally {
-      setIsGenerating(false);
+      setAiBusy(null);
     }
   };
 
@@ -116,6 +200,10 @@ export default function EditBlogPage({
         content: form.content,
         isPublished: form.isPublished,
         coverImageUrl: form.coverImageUrl.trim(),
+        authorName: form.authorName.trim(),
+        authorTitle: form.authorTitle.trim(),
+        authorBio: form.authorBio.trim(),
+        authorAvatarUrl: form.authorAvatarUrl.trim(),
         seoTitle: form.seoTitle.trim(),
         seoDescription: form.seoDescription.trim(),
         readTime: Math.max(1, Math.ceil(words / 200)),
@@ -151,14 +239,33 @@ export default function EditBlogPage({
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-ink">Edit post</h1>
-          <p className="text-xs text-muted-foreground font-mono">ID: {id}</p>
+          <p className="text-xs text-muted-foreground font-mono">
+            ID: {id}
+            {aiMeta ? ` · ${aiMeta}` : ""}
+          </p>
         </div>
-        <Link to="/admin/blog" className="text-sm text-muted-foreground hover:text-ink font-medium">
-          Back to posts
-        </Link>
+        <div className="flex items-center gap-3">
+          {previousForm && !aiBusy && (
+            <button
+              type="button"
+              onClick={() => {
+                setForm(previousForm);
+                setPreviousForm(null);
+                toast.add({ title: "Reverted last AI edit", type: "info" });
+              }}
+              className="inline-flex items-center gap-1 rounded-md border border-border bg-panel px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-muted"
+            >
+              <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Undo AI edit
+            </button>
+          )}
+          <Link to="/admin/blog" className="text-sm text-muted-foreground hover:text-ink font-medium">
+            Back to posts
+          </Link>
+        </div>
       </div>
 
       <FirestoreErrorBanner error={loaderData?.error} />
@@ -220,12 +327,12 @@ export default function EditBlogPage({
               </label>
               <button
                 type="button"
-                onClick={() => handleAI("excerpt")}
-                disabled={isGenerating}
-                className="text-xs text-pass font-medium flex items-center gap-1 hover:underline"
+                onClick={() => handleAI("seo")}
+                disabled={!!aiBusy}
+                className="text-xs text-pass font-medium flex items-center gap-1 hover:underline disabled:opacity-50"
               >
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
-                Generate excerpt
+                Auto-fill excerpt, tags & SEO
               </button>
             </div>
             <textarea
@@ -241,7 +348,7 @@ export default function EditBlogPage({
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label htmlFor="edit-content" className="text-xs font-semibold text-ink/80">
-              Content (Markdown)
+              Content (Markdown — highlight text to edit just that selection)
             </label>
             <div className="flex flex-wrap gap-2">
               <button
@@ -255,16 +362,16 @@ export default function EditBlogPage({
               <button
                 type="button"
                 onClick={() => handleAI("rewrite")}
-                disabled={isGenerating}
-                className="rounded bg-paper border border-border px-2.5 py-1 text-xs font-medium"
+                disabled={!!aiBusy}
+                className="rounded bg-paper border border-border px-2.5 py-1 text-xs font-medium disabled:opacity-50"
               >
                 Rewrite
               </button>
               <button
                 type="button"
                 onClick={() => handleAI("grammar")}
-                disabled={isGenerating}
-                className="rounded bg-paper border border-border px-2.5 py-1 text-xs font-medium"
+                disabled={!!aiBusy}
+                className="rounded bg-paper border border-border px-2.5 py-1 text-xs font-medium disabled:opacity-50"
               >
                 Fix grammar
               </button>
@@ -279,6 +386,7 @@ export default function EditBlogPage({
             </div>
           ) : (
             <textarea
+              ref={textareaRef}
               id="edit-content"
               value={form.content}
               onChange={(e) => setForm({ ...form, content: e.target.value })}
@@ -291,6 +399,77 @@ export default function EditBlogPage({
             {wordCount} words · ~{Math.max(1, Math.ceil(wordCount / 200))} min read
           </p>
         </div>
+
+        <details
+          open={Boolean(form.authorName.trim())}
+          className="rounded-md border border-border bg-paper/50 p-4"
+        >
+          <summary className="cursor-pointer flex items-center justify-between gap-2 text-xs font-semibold text-ink/80">
+            <span>Author info (optional — leave empty to use your Profile automatically)</span>
+            <span
+              className={`rounded px-2 py-0.5 font-mono text-[11px] font-medium ${
+                form.authorName.trim()
+                  ? "bg-pass/10 text-pass"
+                  : "bg-muted text-muted-foreground"
+              }`}
+            >
+              {form.authorName.trim() ? `Manual: ${form.authorName.trim()}` : "Automatic (Profile)"}
+            </span>
+          </summary>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="space-y-1.5">
+              <label htmlFor="edit-author-name" className="text-xs font-semibold text-ink/80">
+                Author name
+              </label>
+              <input
+                id="edit-author-name"
+                value={form.authorName}
+                onChange={(e) => setForm({ ...form, authorName: e.target.value })}
+                maxLength={120}
+                className={inputCls}
+                placeholder="Leave blank for automatic profile author"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="edit-author-title" className="text-xs font-semibold text-ink/80">
+                Author title / role
+              </label>
+              <input
+                id="edit-author-title"
+                value={form.authorTitle}
+                onChange={(e) => setForm({ ...form, authorTitle: e.target.value })}
+                maxLength={160}
+                className={inputCls}
+                placeholder="e.g. Guest QA Architect"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <FileUploadField
+                label="Author avatar (optional)"
+                value={form.authorAvatarUrl}
+                onChange={(url) => setForm({ ...form, authorAvatarUrl: url })}
+                folder="profile"
+                accept="image/*"
+                acceptedTypes={["image/*"]}
+                preview="image"
+              />
+            </div>
+            <div className="space-y-1.5 md:col-span-2">
+              <label htmlFor="edit-author-bio" className="text-xs font-semibold text-ink/80">
+                Author bio (optional)
+              </label>
+              <textarea
+                id="edit-author-bio"
+                value={form.authorBio}
+                onChange={(e) => setForm({ ...form, authorBio: e.target.value })}
+                rows={2}
+                maxLength={1000}
+                className={inputCls}
+                placeholder="Short bio shown in the author card at the bottom of the post"
+              />
+            </div>
+          </div>
+        </details>
 
         <details className="rounded-md border border-border bg-paper/50 p-4">
           <summary className="cursor-pointer text-xs font-semibold text-ink/80">
@@ -336,15 +515,15 @@ export default function EditBlogPage({
           </label>
           <button
             type="submit"
-            disabled={isSaving || isGenerating}
+            disabled={isSaving || !!aiBusy}
             className="rounded-md bg-ink px-6 py-2.5 text-sm font-semibold text-paper hover:bg-ink/90 disabled:opacity-60"
           >
             {isSaving ? (
               "Saving..."
-            ) : isGenerating ? (
+            ) : aiBusy ? (
               <span className="flex items-center gap-2">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                AI working...
+                {aiBusy}
               </span>
             ) : (
               "Save changes"

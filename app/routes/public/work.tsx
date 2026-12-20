@@ -1,12 +1,17 @@
-import { useMemo, useState } from "react";
-import { Link, useLoaderData, type MetaFunction } from "react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLoaderData, type ClientLoaderFunctionArgs, type MetaFunction } from "react-router";
 import { ExternalLink, FileCheck2, FolderGit2, Search } from "lucide-react";
 import { getPublishedProjects } from "~/lib/server/public-data";
+import { cachedRouteLoader, seedRouteCache } from "~/lib/client-route-cache";
 import { Breadcrumb } from "~/components/ui/breadcrumb";
 import type { Project, SiteSettings } from "~/types";
 
 export async function loader() {
   return getPublishedProjects();
+}
+
+export async function clientLoader({ serverLoader }: ClientLoaderFunctionArgs) {
+  return cachedRouteLoader("route:work", () => serverLoader<typeof loader>());
 }
 
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => [
@@ -19,9 +24,17 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => [
 ];
 
 export default function WorkPage() {
-  const { projects } = useLoaderData<{ projects: Project[]; siteSettings: SiteSettings }>();
+  const loaderData = useLoaderData<{ projects: Project[]; siteSettings: SiteSettings }>();
+  const { projects, siteSettings } = loaderData;
   const [query, setQuery] = useState("");
   const [selectedTech, setSelectedTech] = useState<string>("all");
+
+  useEffect(() => {
+    seedRouteCache("route:work", loaderData);
+    for (const project of projects) {
+      seedRouteCache(`route:work:${project.slug}`, { project, siteSettings });
+    }
+  }, [loaderData, projects, siteSettings]);
 
   const allTechnologies = useMemo(() => {
     const set = new Set<string>();
@@ -157,6 +170,7 @@ export default function WorkPage() {
                     <h2 className="font-display text-2xl font-semibold text-ink">
                       <Link
                         to={`/work/${project.slug}`}
+                        prefetch="intent"
                         className="hover:text-pass transition-colors"
                       >
                         {project.title}
@@ -196,6 +210,7 @@ export default function WorkPage() {
                     <div className="flex flex-wrap gap-2.5">
                       <Link
                         to={`/work/${project.slug}`}
+                        prefetch="intent"
                         className="inline-flex min-h-10 items-center rounded-md bg-ink px-4 py-2 text-xs font-semibold text-paper hover:bg-ink/90 transition-colors"
                       >
                         Read case file

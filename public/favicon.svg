@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Deep Ink badge -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#14202B" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" stroke="#263848" stroke-width="1.5" />
+
+  <!-- Subtle signal-red left accent bar (echoing CV timeline) -->
+  <rect x="9" y="18" width="3" height="28" rx="1.5" fill="#C81E3A" />
+
+  <!-- Geometric TH monogram (font-independent paths) -->
+  <!-- T -->
+  <path d="M17 20H33V25.5H27.75V44H22.25V25.5H17V20Z" fill="#EEF2F4" />
+  <!-- H -->
+  <path d="M36 20H41.5V29.25H48.5V20H54V44H48.5V34.5H41.5V44H36V20Z" fill="#EEF2F4" />
+
+  <!-- Pass-green verified test-run dot/check badge (top-right) -->
+  <circle cx="51" cy="13" r="8.5" fill="#0E7C66" stroke="#14202B" stroke-width="2.5" />
+  <path d="M47.4 13.2L49.9 15.6L54.8 10.6" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -106,6 +106,10 @@ export type BlogPost = PublishedDoc & {
   readTime: number;
   publishedAt: number;
   authorId: string;
+  authorName?: string;
+  authorTitle?: string;
+  authorBio?: string;
+  authorAvatarUrl?: string;
   seoTitle?: string;
   seoDescription?: string;
 };
@@ -143,7 +147,7 @@ export type AdminDraftState<T> = {
 };
 
 export type AIAssistRequest = {
-  action: "draft" | "rewrite" | "grammar" | "excerpt";
+  action: "draft" | "outline" | "rewrite" | "grammar" | "excerpt" | "seo";
   input: string;
   context?: {
     topic?: string;
@@ -154,8 +158,21 @@ export type AIAssistRequest = {
   };
 };
 
+export type AIAssistStructuredDraft = {
+  title?: string;
+  slug?: string;
+  excerpt?: string;
+  tags?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  content?: string;
+};
+
 export type AIAssistResponse = {
   output: string;
+  structured?: AIAssistStructuredDraft;
+  model?: string;
+  durationMs?: number;
   usage?: {
     inputTokens: number;
     outputTokens: number;

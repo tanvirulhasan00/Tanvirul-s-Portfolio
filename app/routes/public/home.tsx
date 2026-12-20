@@ -1,5 +1,13 @@
-import { useState } from "react";
-import { data, Link, useLoaderData, type ActionFunctionArgs, type MetaFunction } from "react-router";
+import { useEffect, useState } from "react";
+import {
+  data,
+  Link,
+  useLoaderData,
+  type ActionFunctionArgs,
+  type ClientLoaderFunctionArgs,
+  type MetaFunction,
+} from "react-router";
+import { cachedRouteLoader, seedRouteCache } from "~/lib/client-route-cache";
 import {
   Check,
   Copy,
@@ -24,6 +32,10 @@ import type { Skill } from "~/types";
 
 export async function loader() {
   return getHomePageData();
+}
+
+export async function clientLoader({ serverLoader }: ClientLoaderFunctionArgs) {
+  return cachedRouteLoader("route:home", () => serverLoader<typeof loader>());
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -133,18 +145,48 @@ function formatPeriod(start: string, end?: string, current?: boolean): string {
 }
 
 export default function HomePage() {
+  const homeData = useLoaderData<HomePageData>();
   const {
     profile,
+    siteSettings,
     skillsByGroup,
     experiences,
     educations,
     projects,
+    allProjects,
     blogPosts,
+    allBlogPosts,
     testimonials,
     socials,
-  } = useLoaderData<HomePageData>();
+  } = homeData;
 
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  // Seed client route cache from initial SSR data so Overview -> Work -> Blog -> Overview is 0ms
+  useEffect(() => {
+    seedRouteCache("route:home", homeData);
+    seedRouteCache("route:work", {
+      projects: allProjects ?? projects,
+      siteSettings,
+    });
+    seedRouteCache("route:blog", {
+      posts: allBlogPosts ?? blogPosts,
+      siteSettings,
+      profile,
+      socials,
+    });
+    for (const p of allProjects ?? projects) {
+      seedRouteCache(`route:work:${p.slug}`, { project: p, siteSettings });
+    }
+    for (const post of allBlogPosts ?? blogPosts) {
+      seedRouteCache(`route:blog:${post.slug}`, {
+        post,
+        siteSettings,
+        profile,
+        socials,
+      });
+    }
+  }, [homeData, allProjects, projects, allBlogPosts, blogPosts, siteSettings, profile, socials]);
 
   const totalSkills = skillsByGroup.reduce((acc, g) => acc + g.skills.length, 0);
   const currentRole = experiences.find((e) => e.current) || experiences[0];
@@ -273,6 +315,7 @@ export default function HomePage() {
                 )}
                 <Link
                   to="/work"
+                  prefetch="intent"
                   className="inline-flex min-h-11 items-center rounded-md border border-border bg-paper/70 px-4 py-2.5 text-sm font-medium text-ink hover:bg-muted transition-colors"
                 >
                   Browse case files
@@ -481,6 +524,7 @@ export default function HomePage() {
               </div>
               <Link
                 to="/work"
+                prefetch="intent"
                 className="text-sm font-medium text-pass hover:underline underline-offset-4"
               >
                 View all case files
@@ -511,6 +555,7 @@ export default function HomePage() {
                       <h3 className="font-display text-xl font-semibold text-ink">
                         <Link
                           to={`/work/${project.slug}`}
+                          prefetch="intent"
                           className="hover:text-pass transition-colors"
                         >
                           {project.title}
@@ -552,6 +597,7 @@ export default function HomePage() {
                       <div className="flex flex-wrap items-center gap-3 text-sm">
                         <Link
                           to={`/work/${project.slug}`}
+                          prefetch="intent"
                           className="inline-flex min-h-10 items-center rounded-md bg-ink px-4 py-2 text-xs font-semibold text-paper hover:bg-ink/90 transition-colors"
                         >
                           Read case file
@@ -603,6 +649,7 @@ export default function HomePage() {
               </div>
               <Link
                 to="/blog"
+                prefetch="intent"
                 className="text-sm font-medium text-pass hover:underline underline-offset-4"
               >
                 All articles
@@ -626,6 +673,7 @@ export default function HomePage() {
                     <h3 className="font-display text-xl font-semibold text-ink">
                       <Link
                         to={`/blog/${post.slug}`}
+                        prefetch="intent"
                         className="hover:text-pass transition-colors"
                       >
                         {post.title}

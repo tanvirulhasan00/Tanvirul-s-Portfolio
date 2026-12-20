@@ -22,6 +22,7 @@ import {
   getFirebaseDb,
 } from "~/lib/firebase/client";
 import { raceWithTimeout } from "~/lib/race-timeout";
+import { clearPublicClientCache } from "~/lib/client-route-cache";
 import {
   FALLBACK_EDUCATIONS,
   FALLBACK_EXPERIENCES,
@@ -67,6 +68,10 @@ const inFlight = new Map<string, Promise<unknown>>();
 let authReadyPromise: Promise<void> | null = null;
 
 function invalidateCache(prefix?: string) {
+  clearPublicClientCache();
+  if (typeof window !== "undefined") {
+    fetch("/api/cache/revalidate", { method: "POST", credentials: "same-origin" }).catch(() => {});
+  }
   if (!prefix) {
     readCache.clear();
     return;
