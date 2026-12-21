@@ -30,8 +30,6 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export const meta: Route.MetaFunction = () => [
-  { charset: "utf-8" },
-  { name: "viewport", content: "width=device-width, initial-scale=1" },
   { title: "Tanvirul Hasan — Software Quality Assurance (SQA) Engineer" },
   {
     name: "description",
@@ -52,6 +50,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="h-full">
       <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
       </head>

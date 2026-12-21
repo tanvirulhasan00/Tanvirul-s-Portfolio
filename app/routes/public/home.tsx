@@ -281,19 +281,19 @@ export default function HomePage() {
       />
       {/* 1. Hero — Split identity + orchestrated resolved test run */}
       <section id="summary" className="border-b border-border bg-panel">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-6 space-y-6">
-              <div className="flex flex-wrap items-center gap-3">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-16 lg:py-24">
+          <div className="grid grid-cols-1 gap-7 sm:gap-9 lg:gap-10 lg:grid-cols-12 lg:items-start">
+            <div className="min-w-0 lg:col-span-6 space-y-5 sm:space-y-6">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <span
-                  className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1 text-xs font-medium ${
+                  className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1 text-[11px] sm:text-xs font-medium ${
                     availability === "available"
                       ? "border-pass/25 bg-pass/8 text-pass"
                       : "border-warn/30 bg-warn/10 text-warn"
                   }`}
                 >
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${
+                    className={`h-1.5 w-1.5 rounded-full shrink-0 ${
                       availability === "available" ? "bg-pass" : "bg-warn"
                     }`}
                     aria-hidden="true"
@@ -302,13 +302,13 @@ export default function HomePage() {
                 </span>
                 {profile.location && (
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                    {profile.location}
+                    <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{profile.location}</span>
                   </span>
                 )}
               </div>
 
-              <div className="flex items-start gap-4">
+              <div className="flex items-center sm:items-start gap-3.5 sm:gap-4">
                 {profile.avatarUrl && (
                   <img
                     src={profile.avatarUrl}
@@ -317,27 +317,27 @@ export default function HomePage() {
                     height={80}
                     fetchPriority="high"
                     decoding="async"
-                    className="h-16 w-16 sm:h-20 sm:w-20 rounded-lg object-cover border border-border shrink-0"
+                    className="h-14 w-14 sm:h-20 sm:w-20 rounded-lg object-cover border border-border shrink-0"
                   />
                 )}
-                <div>
-                  <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-ink leading-[1.08]">
+                <div className="min-w-0">
+                  <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-ink leading-[1.1] break-words">
                     {profile.name}
                   </h1>
-                  <p className="mt-2 font-display text-lg sm:text-xl font-medium text-muted-foreground">
+                  <p className="mt-1 sm:mt-2 font-display text-base sm:text-xl font-medium text-muted-foreground leading-snug">
                     {profile.title}
                   </p>
                 </div>
               </div>
 
-              <p className="text-base leading-relaxed text-ink/85 max-w-[60ch]">
+              <p className="text-sm sm:text-base leading-relaxed text-ink/85 max-w-[60ch]">
                 {profile.summary}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
                 <a
                   href="#contact"
-                  className="inline-flex min-h-11 items-center rounded-md bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:bg-ink/90 transition-colors"
+                  className="inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:bg-ink/90 transition-colors text-center"
                 >
                   Get in touch
                 </a>
@@ -346,30 +346,30 @@ export default function HomePage() {
                     href={profile.resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border bg-white px-5 py-2.5 text-sm font-medium text-ink hover:bg-muted transition-colors"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-white px-5 py-2.5 text-sm font-medium text-ink hover:bg-muted transition-colors text-center"
                   >
-                    <Download className="h-4 w-4" aria-hidden="true" />
+                    <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
                     Download résumé
                   </a>
                 )}
                 <Link
                   to="/work"
                   prefetch="intent"
-                  className="inline-flex min-h-11 items-center rounded-md border border-border bg-paper/70 px-4 py-2.5 text-sm font-medium text-ink hover:bg-muted transition-colors"
+                  className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-paper/70 px-4 py-2.5 text-sm font-medium text-ink hover:bg-muted transition-colors text-center"
                 >
                   Browse case files
                 </Link>
               </div>
 
               {socials.length > 0 && (
-                <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-border/70">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 border-t border-border/70">
                   {socials.map((social) => (
                     <a
                       key={social.id}
                       href={social.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-ink transition-colors"
+                      className="inline-flex min-h-9 items-center gap-1.5 text-sm text-muted-foreground hover:text-ink transition-colors"
                     >
                       <SocialIcon icon={social.icon} className="h-4 w-4" />
                       <span>{social.label}</span>
@@ -379,7 +379,7 @@ export default function HomePage() {
               )}
             </div>
 
-            <div className="lg:col-span-6">
+            <div className="min-w-0 w-full lg:col-span-6">
               <HeroTestRun
                 checks={suiteChecks}
                 subjectName={profile.name}
@@ -837,12 +837,12 @@ export default function HomePage() {
               <dl className="space-y-4 text-sm border-t border-border pt-6">
                 <div className="flex items-start gap-3">
                   <Mail className="h-4 w-4 mt-0.5 text-pass shrink-0" aria-hidden="true" />
-                  <div className="space-y-1">
+                  <div className="min-w-0 space-y-1">
                     <dt className="text-xs text-muted-foreground">Email</dt>
                     <dd className="flex flex-wrap items-center gap-2">
                       <a
                         href={`mailto:${profile.email}`}
-                        className="font-medium text-ink hover:text-pass transition-colors"
+                        className="font-medium text-ink hover:text-pass transition-colors break-all"
                       >
                         {profile.email}
                       </a>

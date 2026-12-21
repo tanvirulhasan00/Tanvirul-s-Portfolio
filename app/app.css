@@ -91,6 +91,7 @@
 @layer base {
   html {
     scroll-padding-top: 5rem;
+    overflow-x: clip;
   }
   @media (prefers-reduced-motion: no-preference) {
     html {
@@ -102,6 +103,7 @@
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;
+    overflow-x: clip;
   }
   h1,
   h2,
@@ -166,6 +168,7 @@
   }
   .prose-report a {
     @apply font-medium text-pass underline decoration-pass/40 underline-offset-4 hover:decoration-pass;
+    overflow-wrap: anywhere;
   }
   .prose-report ul {
     @apply my-4 list-disc space-y-2 pl-6;
@@ -178,6 +181,7 @@
   }
   .prose-report code {
     @apply rounded bg-muted px-1.5 py-0.5 text-sm text-foreground;
+    overflow-wrap: anywhere;
   }
   .prose-report pre {
     @apply my-6 overflow-x-auto rounded-lg bg-ink p-4 text-sm text-paper;
@@ -189,7 +193,7 @@
     @apply my-6 w-full rounded-lg border border-border;
   }
   .prose-report table {
-    @apply my-6 w-full border-collapse text-sm;
+    @apply my-6 block w-full overflow-x-auto border-collapse text-sm sm:table;
   }
   .prose-report th,
   .prose-report td {

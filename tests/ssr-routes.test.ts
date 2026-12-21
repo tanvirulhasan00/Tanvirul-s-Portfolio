@@ -179,6 +179,12 @@ describe("Portfolio SSR routes & security guards", () => {
       assert.equal(res.status, 200, `Expected 200 for ${path}`);
       const html = await res.text();
 
+      assert.match(html, /<meta charSet="utf-8"\s*\/>/i, `Missing UTF-8 charset on ${path}`);
+      assert.match(
+        html,
+        /<meta name="viewport" content="width=device-width, initial-scale=1"\s*\/>/i,
+        `Missing responsive viewport meta on ${path}`
+      );
       assert.match(html, /rel="canonical"/, `Missing canonical on ${path}`);
       assert.match(html, /name="keywords"/, `Missing keywords meta on ${path}`);
       assert.match(html, /property="og:image"/, `Missing og:image on ${path}`);
