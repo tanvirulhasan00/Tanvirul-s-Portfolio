@@ -3,6 +3,7 @@ import { Link, type MetaFunction } from "react-router";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
 import { getFirebaseAuth } from "~/lib/firebase/client";
+import { ADMIN_BASE_PATH } from "~/lib/admin-path";
 
 export const meta: MetaFunction = () => [
   { title: "Admin Sign In — Tanvirul Hasan" },
@@ -65,8 +66,8 @@ export default function AdminLoginPage() {
         throw new Error(data.error || `Authentication failed (${res.status})`);
       }
 
-      // Full navigation ensures the newly set HTTP-only __session cookie is sent cleanly to /admin loader
-      window.location.assign("/admin");
+      // Full navigation ensures the newly set HTTP-only __session cookie is sent cleanly to the admin loader
+      window.location.assign(ADMIN_BASE_PATH);
     } catch (err) {
       console.error("Admin login failed:", err);
       setError(formatAuthError(err));

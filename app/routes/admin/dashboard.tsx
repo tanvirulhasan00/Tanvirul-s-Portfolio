@@ -17,6 +17,7 @@ import { getAdminDb, hasValidAdminCredentials } from "~/lib/server/firebase-admi
 import { firestoreService } from "~/lib/firestore";
 import { toast } from "~/components/ui/toast";
 import { FirestoreErrorBanner } from "~/components/admin/FirestoreErrorBanner";
+import { adminPath } from "~/lib/admin-path";
 
 interface DashboardCounts {
   projectsTotal: number;
@@ -222,7 +223,7 @@ export default function AdminDashboardPage() {
       title: "Messages",
       value: counts.messagesUnread,
       subtitle: `${counts.messagesUnread} unread · ${counts.messagesTotal} total`,
-      link: "/admin/messages",
+      link: adminPath("messages"),
       icon: Mail,
       highlight: counts.messagesUnread > 0,
     },
@@ -230,7 +231,7 @@ export default function AdminDashboardPage() {
       title: "Case Files",
       value: counts.projectsPublished,
       subtitle: `${counts.projectsPublished} published · ${counts.projectsTotal} total`,
-      link: "/admin/projects",
+      link: adminPath("projects"),
       icon: FolderKanban,
       highlight: false,
     },
@@ -238,7 +239,7 @@ export default function AdminDashboardPage() {
       title: "Blog Posts",
       value: counts.blogPublished,
       subtitle: `${counts.blogPublished} published · ${counts.blogTotal} total`,
-      link: "/admin/blog",
+      link: adminPath("blog"),
       icon: FileText,
       highlight: false,
     },
@@ -246,7 +247,7 @@ export default function AdminDashboardPage() {
       title: "Skills",
       value: counts.skillsTotal,
       subtitle: "Grouped across coverage domains",
-      link: "/admin/skills",
+      link: adminPath("skills"),
       icon: Code2,
       highlight: false,
     },
@@ -254,7 +255,7 @@ export default function AdminDashboardPage() {
       title: "Experience",
       value: counts.experiencesTotal,
       subtitle: "Roles in the work timeline",
-      link: "/admin/experience",
+      link: adminPath("experience"),
       icon: Briefcase,
       highlight: false,
     },
@@ -262,7 +263,7 @@ export default function AdminDashboardPage() {
       title: "Education",
       value: counts.educationsTotal,
       subtitle: "Degrees & academic credentials",
-      link: "/admin/education",
+      link: adminPath("education"),
       icon: GraduationCap,
       highlight: false,
     },
@@ -280,14 +281,14 @@ export default function AdminDashboardPage() {
 
         <div className="flex flex-wrap gap-2">
           <Link
-            to="/admin/blog/new"
+            to={adminPath("blog/new")}
             className="inline-flex items-center gap-1.5 rounded-md bg-pass px-4 py-2 text-sm font-medium text-white hover:bg-pass/90 transition-colors"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             New blog post
           </Link>
           <Link
-            to="/admin/projects"
+            to={adminPath("projects")}
             className="inline-flex items-center gap-1.5 rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper hover:bg-ink/90 transition-colors"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -378,7 +379,7 @@ export default function AdminDashboardPage() {
           </div>
         </div>
         <Link
-          to="/admin/profile"
+          to={adminPath("profile")}
           className="inline-flex items-center justify-center rounded-md border border-border bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-muted transition-colors shrink-0"
         >
           Manage profile

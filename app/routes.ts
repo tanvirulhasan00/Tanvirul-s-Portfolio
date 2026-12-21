@@ -15,8 +15,8 @@ export default [
     route("work/:slug", "routes/public/work.$slug.tsx"),
   ]),
 
-  // Admin routes with admin layout (protected)
-  route("admin", "routes/admin/layout.tsx", [
+  // Admin routes with admin layout (protected, obscured path)
+  route("ctrl-5ad0-9x2m", "routes/admin/layout.tsx", [
     index("routes/admin/dashboard.tsx"),
     route("profile", "routes/admin/profile.tsx"),
     route("socials", "routes/admin/socials.tsx"),
@@ -31,7 +31,7 @@ export default [
     route("messages", "routes/admin/messages.tsx"),
     route("settings", "routes/admin/settings.tsx"),
   ]),
-  route("admin/login", "routes/admin/login.tsx"),
+  route("ctrl-5ad0-9x2m/login", "routes/admin/login.tsx"),
 
   // SEO resource routes (dynamic from Firestore)
   route("robots.txt", "routes/seo/robots.txt.tsx"),

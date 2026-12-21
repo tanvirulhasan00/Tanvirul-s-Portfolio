@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { firestoreService } from "~/lib/firestore";
 import { FirestoreErrorBanner } from "~/components/admin/FirestoreErrorBanner";
+import { adminPath } from "~/lib/admin-path";
 import type { BlogPost } from "~/types";
 
 export { AdminHydrateFallback as HydrateFallback } from "~/components/admin/AdminHydrateFallback";
@@ -56,7 +57,7 @@ export default function AdminBlogPage({
           <p className="text-sm text-ink/60">Manage articles, case studies, and QA insights.</p>
         </div>
         <Link
-          to="/admin/blog/new"
+          to={adminPath("blog/new")}
           className="inline-flex items-center rounded-md bg-pass px-4 py-2 text-sm font-medium text-white shadow hover:bg-pass/90"
         >
           New Post with AI
@@ -105,7 +106,7 @@ export default function AdminBlogPage({
                   </td>
                   <td className="p-4 text-right space-x-2">
                     <Link
-                      to={`/admin/blog/${post.id}/edit`}
+                      to={adminPath(`blog/${post.id}/edit`)}
                       className="text-pass hover:underline font-medium text-xs"
                     >
                       Edit

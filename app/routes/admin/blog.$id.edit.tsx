@@ -6,6 +6,7 @@ import { Sparkles, Loader2, Eye, Undo2 } from "lucide-react";
 import { firestoreService } from "~/lib/firestore";
 import { FileUploadField } from "~/components/admin/FileUploadField";
 import { FirestoreErrorBanner } from "~/components/admin/FirestoreErrorBanner";
+import { adminPath } from "~/lib/admin-path";
 import { toast } from "~/components/ui/toast";
 import type { AIAssistResponse } from "~/types";
 
@@ -210,7 +211,7 @@ export default function EditBlogPage({
         publishedAt: initial?.publishedAt || Date.now(),
       });
       toast.add({ title: "Post updated", type: "success" });
-      navigate("/admin/blog");
+      navigate(adminPath("blog"));
     } catch (err) {
       toast.add({
         title: "Failed to save post",
@@ -226,7 +227,7 @@ export default function EditBlogPage({
     return (
       <div className="p-8 text-sm text-muted-foreground">
         Post not found.{" "}
-        <Link to="/admin/blog" className="text-pass underline">
+        <Link to={adminPath("blog")} className="text-pass underline">
           Return to blog list
         </Link>
       </div>
@@ -262,7 +263,7 @@ export default function EditBlogPage({
               Undo AI edit
             </button>
           )}
-          <Link to="/admin/blog" className="text-sm text-muted-foreground hover:text-ink font-medium">
+          <Link to={adminPath("blog")} className="text-sm text-muted-foreground hover:text-ink font-medium">
             Back to posts
           </Link>
         </div>

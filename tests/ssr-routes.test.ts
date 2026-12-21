@@ -74,14 +74,27 @@ describe("Portfolio SSR routes & security guards", () => {
     assert.match(html, /Written by (?:<!-- -->)?Tanvirul Hasan/);
   });
 
-  it("redirects unauthenticated /admin requests to /admin/login", async () => {
-    const res = await handleRequest(new Request("http://localhost/admin"));
-    assert.equal(res.status, 302);
-    assert.equal(res.headers.get("Location"), "/admin/login");
+  it("hides admin link from public footer and returns 404 for /admin", async () => {
+    const homeRes = await handleRequest(new Request("http://localhost/"));
+    assert.equal(homeRes.status, 200);
+    const homeHtml = await homeRes.text();
+    assert.doesNotMatch(homeHtml, /href="\/admin"/);
+    assert.doesNotMatch(homeHtml, /ctrl-5ad0-9x2m/);
+
+    const oldAdmin = await handleRequest(new Request("http://localhost/admin"));
+    assert.equal(oldAdmin.status, 404);
+    const oldLogin = await handleRequest(new Request("http://localhost/admin/login"));
+    assert.equal(oldLogin.status, 404);
   });
 
-  it("renders /admin/login", async () => {
-    const res = await handleRequest(new Request("http://localhost/admin/login"));
+  it("redirects unauthenticated secret admin requests to login", async () => {
+    const res = await handleRequest(new Request("http://localhost/ctrl-5ad0-9x2m"));
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get("Location"), "/ctrl-5ad0-9x2m/login");
+  });
+
+  it("renders secret admin login page", async () => {
+    const res = await handleRequest(new Request("http://localhost/ctrl-5ad0-9x2m/login"));
     assert.equal(res.status, 200);
     const html = await res.text();
     assert.match(html, /Admin sign in/);
@@ -123,7 +136,7 @@ describe("Portfolio SSR routes & security guards", () => {
     assert.equal(spamRes.status, 200);
   });
 
-  it("allows authenticated admin access to /admin and all admin sub-routes", async () => {
+  it("allows authenticated admin access to secret admin path and all sub-routes", async () => {
     const cookie = await createTestSessionCookie();
 
     const sessionRes = await handleRequest(
@@ -135,24 +148,24 @@ describe("Portfolio SSR routes & security guards", () => {
     assert.equal(sessionJson.user?.uid, "0iQU5d51WMbNUz29wXLUUDDSdig2");
 
     for (const path of [
-      "/admin",
-      "/admin/profile",
-      "/admin/socials",
-      "/admin/skills",
-      "/admin/experience",
-      "/admin/education",
-      "/admin/projects",
-      "/admin/testimonials",
-      "/admin/blog",
-      "/admin/blog/new",
-      "/admin/messages",
-      "/admin/settings",
+      "/ctrl-5ad0-9x2m",
+      "/ctrl-5ad0-9x2m/profile",
+      "/ctrl-5ad0-9x2m/socials",
+      "/ctrl-5ad0-9x2m/skills",
+      "/ctrl-5ad0-9x2m/experience",
+      "/ctrl-5ad0-9x2m/education",
+      "/ctrl-5ad0-9x2m/projects",
+      "/ctrl-5ad0-9x2m/testimonials",
+      "/ctrl-5ad0-9x2m/blog",
+      "/ctrl-5ad0-9x2m/blog/new",
+      "/ctrl-5ad0-9x2m/messages",
+      "/ctrl-5ad0-9x2m/settings",
     ]) {
       const res = await handleRequest(
         new Request(`http://localhost${path}`, { headers: { Cookie: cookie } })
       );
       assert.equal(res.status, 200, `Expected 200 for ${path}, got ${res.status}`);
-      if (path === "/admin/profile") {
+      if (path === "/ctrl-5ad0-9x2m/profile") {
         const html = await res.text();
         assert.match(html, /aria-label="Breadcrumb"/);
       }
@@ -165,7 +178,7 @@ describe("Portfolio SSR routes & security guards", () => {
       })
     );
     assert.equal(logoutRes.status, 302);
-    assert.equal(logoutRes.headers.get("Location"), "/admin/login");
+    assert.equal(logoutRes.headers.get("Location"), "/ctrl-5ad0-9x2m/login");
   });
 
   it("emits canonical URLs, keyword meta tags, OG/Twitter tags, and valid JSON-LD on public routes", async () => {
@@ -210,6 +223,7 @@ describe("Portfolio SSR routes & security guards", () => {
     assert.match(robotsText, /Disallow: \/admin/);
     assert.match(robotsText, /Disallow: \/api\//);
     assert.match(robotsText, /Sitemap: https?:\/\/.+\/sitemap\.xml/);
+    assert.doesNotMatch(robotsText, /ctrl-5ad0-9x2m/);
 
     const sitemapRes = await handleRequest(new Request("http://localhost/sitemap.xml"));
     assert.equal(sitemapRes.status, 200);
@@ -227,7 +241,7 @@ describe("Portfolio SSR routes & security guards", () => {
     assert.match(rssXml, /<rss version="2\.0"/);
     assert.match(rssXml, /\/rss\.xml/);
 
-    const loginRes = await handleRequest(new Request("http://localhost/admin/login"));
+    const loginRes = await handleRequest(new Request("http://localhost/ctrl-5ad0-9x2m/login"));
     assert.equal(loginRes.status, 200);
     assert.equal(loginRes.headers.get("X-Robots-Tag"), "noindex, nofollow");
     const loginHtml = await loginRes.text();

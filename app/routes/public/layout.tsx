@@ -75,12 +75,6 @@ export default function PublicLayout() {
             >
               Email {profile.email}
             </a>
-            <Link
-              to="/admin/login"
-              className="inline-flex min-h-11 items-center rounded-md border border-border px-4 py-2 text-sm font-medium text-ink hover:bg-muted transition-colors"
-            >
-              Admin sign in
-            </Link>
           </div>
         </main>
       </div>
@@ -247,12 +241,6 @@ export default function PublicLayout() {
                   <span>{social.label}</span>
                 </a>
               ))}
-              <Link
-                to="/admin"
-                className="text-xs text-muted-foreground/70 hover:text-ink transition-colors pl-2 border-l border-border"
-              >
-                Admin
-              </Link>
             </div>
           </div>
         </div>

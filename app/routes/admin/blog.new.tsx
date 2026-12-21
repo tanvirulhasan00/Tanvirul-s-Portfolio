@@ -6,6 +6,7 @@ import { Sparkles, Loader2, Wand2, FileText, Eye, Undo2, ListTree, X } from "luc
 import { firestoreService } from "~/lib/firestore";
 import { getFirebaseAuth } from "~/lib/firebase/client";
 import { FileUploadField } from "~/components/admin/FileUploadField";
+import { adminPath } from "~/lib/admin-path";
 import { toast } from "~/components/ui/toast";
 import type { AIAssistResponse } from "~/types";
 
@@ -285,7 +286,7 @@ export default function NewBlogPage() {
         title: form.isPublished ? "Post published" : "Draft saved",
         type: "success",
       });
-      navigate("/admin/blog");
+      navigate(adminPath("blog"));
     } catch (err) {
       toast.add({
         title: "Failed to save post",
@@ -313,7 +314,7 @@ export default function NewBlogPage() {
           </p>
         </div>
         <Link
-          to="/admin/blog"
+          to={adminPath("blog")}
           className="text-sm text-muted-foreground hover:text-ink font-medium"
         >
           Back to posts

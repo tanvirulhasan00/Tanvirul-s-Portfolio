@@ -1,5 +1,6 @@
 import { redirect, type ActionFunctionArgs } from "react-router";
 import { clearSessionCookie } from "~/lib/server/auth";
+import { ADMIN_LOGIN_PATH } from "~/lib/admin-path";
 
 export async function action({ request }: ActionFunctionArgs) {
   if (request.method !== "POST") {
@@ -14,5 +15,5 @@ export async function action({ request }: ActionFunctionArgs) {
     return Response.json({ success: true }, { headers });
   }
 
-  return redirect("/admin/login", { headers });
+  return redirect(ADMIN_LOGIN_PATH, { headers });
 }

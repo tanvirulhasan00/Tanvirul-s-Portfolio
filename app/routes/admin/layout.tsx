@@ -33,6 +33,7 @@ import { getFirebaseAuth } from "~/lib/firebase/client";
 import { firestoreService } from "~/lib/firestore";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { Breadcrumb, type BreadcrumbItem } from "~/components/ui/breadcrumb";
+import { ADMIN_BASE_PATH, ADMIN_BASE_SEGMENT, ADMIN_LOGIN_PATH, adminPath } from "~/lib/admin-path";
 import type { AdminUser } from "~/types";
 
 export function meta() {
@@ -51,7 +52,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   const session = await getSessionFromCookie(request);
 
   if (!session) {
-    throw redirect("/admin/login");
+    throw redirect(ADMIN_LOGIN_PATH);
   }
 
   if (hasValidAdminCredentials()) {
@@ -61,7 +62,7 @@ export const loader: LoaderFunction = async ({ request }) => {
       if (session.uid === bootstrapAdminUid) {
         return { user: session };
       }
-      throw redirect("/admin/login");
+      throw redirect(ADMIN_LOGIN_PATH);
     }
     const adminUser = adminDoc.data() as AdminUser;
     return { user: { ...session, ...adminUser } };
@@ -80,17 +81,17 @@ export function shouldRevalidate({
 }
 
 const NAV_ITEMS = [
-  { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/admin/profile", label: "Profile", icon: User, end: false },
-  { to: "/admin/socials", label: "Socials", icon: Link2, end: false },
-  { to: "/admin/skills", label: "Skills", icon: Code2, end: false },
-  { to: "/admin/experience", label: "Experience", icon: Briefcase, end: false },
-  { to: "/admin/education", label: "Education", icon: GraduationCap, end: false },
-  { to: "/admin/projects", label: "Projects", icon: FolderKanban, end: false },
-  { to: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote, end: false },
-  { to: "/admin/blog", label: "Blog", icon: FileText, end: false },
-  { to: "/admin/messages", label: "Messages", icon: Mail, end: false },
-  { to: "/admin/settings", label: "Settings", icon: Settings, end: false },
+  { to: ADMIN_BASE_PATH, label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: adminPath("profile"), label: "Profile", icon: User, end: false },
+  { to: adminPath("socials"), label: "Socials", icon: Link2, end: false },
+  { to: adminPath("skills"), label: "Skills", icon: Code2, end: false },
+  { to: adminPath("experience"), label: "Experience", icon: Briefcase, end: false },
+  { to: adminPath("education"), label: "Education", icon: GraduationCap, end: false },
+  { to: adminPath("projects"), label: "Projects", icon: FolderKanban, end: false },
+  { to: adminPath("testimonials"), label: "Testimonials", icon: MessageSquareQuote, end: false },
+  { to: adminPath("blog"), label: "Blog", icon: FileText, end: false },
+  { to: adminPath("messages"), label: "Messages", icon: Mail, end: false },
+  { to: adminPath("settings"), label: "Settings", icon: Settings, end: false },
 ];
 
 const SEGMENT_LABELS: Record<string, string> = {
@@ -110,26 +111,27 @@ const SEGMENT_LABELS: Record<string, string> = {
 
 function buildAdminBreadcrumbs(pathname: string): BreadcrumbItem[] {
   const trimmed = pathname.replace(/\/+$/, "");
-  if (trimmed === "/admin") {
-    return [{ label: "Admin", to: "/admin" }, { label: "Dashboard" }];
+  if (trimmed === ADMIN_BASE_PATH) {
+    return [{ label: "Admin", to: ADMIN_BASE_PATH }, { label: "Dashboard" }];
   }
 
-  const parts = trimmed.replace(/^\/admin\/?/, "").split("/").filter(Boolean);
-  const items: BreadcrumbItem[] = [{ label: "Admin", to: "/admin" }];
+  const prefixRegex = new RegExp(`^/${ADMIN_BASE_SEGMENT}/?`);
+  const parts = trimmed.replace(prefixRegex, "").split("/").filter(Boolean);
+  const items: BreadcrumbItem[] = [{ label: "Admin", to: ADMIN_BASE_PATH }];
 
   if (parts[0] === "blog" && parts[1] === "new") {
-    items.push({ label: "Blog", to: "/admin/blog" });
+    items.push({ label: "Blog", to: adminPath("blog") });
     items.push({ label: "New Post" });
     return items;
   }
 
   if (parts[0] === "blog" && parts[2] === "edit") {
-    items.push({ label: "Blog", to: "/admin/blog" });
+    items.push({ label: "Blog", to: adminPath("blog") });
     items.push({ label: "Edit Post" });
     return items;
   }
 
-  let acc = "/admin";
+  let acc = ADMIN_BASE_PATH;
   parts.forEach((seg, idx) => {
     acc += `/${seg}`;
     const label = SEGMENT_LABELS[seg] || seg.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -202,7 +204,7 @@ export default function AdminLayout() {
       // Proceed to clear server cookie even if client signOut fails
     }
     await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
-    window.location.assign("/admin/login");
+    window.location.assign(ADMIN_LOGIN_PATH);
   };
 
   useEffect(() => {
@@ -222,7 +224,7 @@ export default function AdminLayout() {
     <>
       <div className="flex items-center justify-between h-16 px-5 border-b border-border">
         <Link
-          to="/admin"
+          to={ADMIN_BASE_PATH}
           prefetch="intent"
           className="flex items-center gap-2 font-display text-lg font-bold text-ink"
         >
@@ -359,7 +361,7 @@ export default function AdminLayout() {
                 Your browser Firebase Auth session expired. Sign in again so Firestore writes succeed.
               </span>
               <Link
-                to="/admin/login"
+                to={ADMIN_LOGIN_PATH}
                 className="rounded-md bg-ink px-3 py-1.5 text-xs font-semibold text-paper hover:bg-ink/90"
               >
                 Sign in again
