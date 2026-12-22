@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { Download, MapPin } from "lucide-react";
 import { SocialIcon } from "~/components/public/SocialIcon";
+import { SmartImage } from "~/components/ui/smart-image";
 import { resolvePostAuthor, type ResolvedBlogAuthor } from "~/lib/blog-author";
 
 export { resolvePostAuthor, type ResolvedBlogAuthor };
@@ -34,7 +35,7 @@ function AuthorAvatar({
 
   if (avatarUrl) {
     return (
-      <img
+      <SmartImage
         src={avatarUrl}
         alt={name}
         loading="lazy"

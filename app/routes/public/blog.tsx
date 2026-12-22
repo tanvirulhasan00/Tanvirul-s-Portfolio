@@ -12,6 +12,7 @@ import { cachedRouteLoader, seedRouteCache } from "~/lib/client-route-cache";
 import { Breadcrumb } from "~/components/ui/breadcrumb";
 import { BlogAuthorSection, resolvePostAuthor } from "~/components/public/BlogAuthorSection";
 import { JsonLd } from "~/components/seo/JsonLd";
+import { SmartImage } from "~/components/ui/smart-image";
 import { buildBlogIndexJsonLd, buildSeoMeta, resolveSiteUrl } from "~/lib/seo";
 import type { BlogPost, Profile, SiteSettings, Social } from "~/types";
 
@@ -219,7 +220,7 @@ export default function BlogPage() {
                       to={`/blog/${post.slug}`}
                       className="md:w-64 shrink-0 overflow-hidden rounded-md border border-border bg-paper"
                     >
-                      <img
+                      <SmartImage
                         src={post.coverImageUrl}
                         alt={post.title}
                         loading="lazy"

@@ -11,6 +11,7 @@ import type {
   Social,
 } from "~/types";
 import type { ResolvedBlogAuthor } from "~/lib/blog-author";
+import { normalizeImageUrl } from "~/lib/image-url";
 
 export const DEFAULT_SITE_URL = "https://tanvirul-s-portfolio-wkl2.vercel.app";
 
@@ -88,7 +89,7 @@ export function buildCanonicalUrl(siteUrl: string, pathname: string): string {
 
 export function resolveOgImageUrl(siteUrl: string, candidate?: string | null): string {
   const base = stripTrailingSlash(siteUrl || DEFAULT_SITE_URL);
-  const trimmed = candidate?.trim();
+  const trimmed = normalizeImageUrl(candidate);
   if (trimmed && /^https?:\/\//i.test(trimmed)) {
     return trimmed;
   }

@@ -1,6 +1,11 @@
-import { useId, useRef, useState } from "react";
-import { Upload, Loader2, ExternalLink } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Upload, Loader2, ExternalLink, AlertCircle, CheckCircle2 } from "lucide-react";
 import { uploadToStorage, type UploadFolder } from "~/lib/storage";
+import {
+  extractGoogleDriveFileId,
+  getImageFallbackUrl,
+  normalizeImageUrl,
+} from "~/lib/image-url";
 
 interface FileUploadFieldProps {
   label: string;
@@ -35,11 +40,54 @@ export function FileUploadField({
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [convertedNote, setConvertedNote] = useState<string | null>(null);
+  const [previewSrc, setPreviewSrc] = useState(() =>
+    preview === "image" ? normalizeImageUrl(value) : value
+  );
+  const [usedFallback, setUsedFallback] = useState(false);
+  const [previewBroken, setPreviewBroken] = useState(false);
+
+  useEffect(() => {
+    setPreviewSrc(preview === "image" ? normalizeImageUrl(value) : value);
+    setUsedFallback(false);
+    setPreviewBroken(false);
+  }, [value, preview]);
+
+  const handleUrlChange = (raw: string) => {
+    setError(null);
+    if (preview === "image") {
+      const normalized = normalizeImageUrl(raw);
+      if (normalized && normalized !== raw.trim()) {
+        setConvertedNote(
+          extractGoogleDriveFileId(raw)
+            ? "Google Drive sharing link converted to a direct image URL."
+            : "Sharing link converted to a direct image URL."
+        );
+        onChange(normalized);
+        return;
+      }
+    }
+    setConvertedNote(null);
+    onChange(raw);
+  };
+
+  const handlePreviewError = () => {
+    if (!usedFallback) {
+      const fallback = getImageFallbackUrl(value);
+      if (fallback && fallback !== previewSrc) {
+        setUsedFallback(true);
+        setPreviewSrc(fallback);
+        return;
+      }
+    }
+    setPreviewBroken(true);
+  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setError(null);
+    setConvertedNote(null);
     setUploading(true);
     setProgress(0);
     try {
@@ -55,7 +103,7 @@ export function FileUploadField({
       const msg = err instanceof Error ? err.message : "Upload failed";
       if (/bucket|billing|storage|unauthorized|cors|network/i.test(msg)) {
         setError(
-          "Firebase Storage is unavailable on the free Spark plan unless enabled. Paste a direct HTTPS image or PDF URL (e.g. GitHub, OneDrive, or Google Drive) instead."
+          "Firebase Storage is unavailable on the free Spark plan unless enabled. Paste any direct HTTPS image URL or a public Google Drive link ('Anyone with the link') instead."
         );
       } else {
         setError(msg);
@@ -76,7 +124,7 @@ export function FileUploadField({
           id={id}
           type="url"
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => handleUrlChange(e.target.value)}
           placeholder={placeholder}
           className={inputCls}
         />
@@ -108,14 +156,32 @@ export function FileUploadField({
         </button>
       </div>
       {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
+      {convertedNote && (
+        <p className="inline-flex items-center gap-1 text-[11px] text-pass">
+          <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+          <span>{convertedNote}</span>
+        </p>
+      )}
       {error && <p className="text-xs text-signal">{error}</p>}
-      {value && preview === "image" && (
-        <div className="pt-1">
-          <img
-            src={value}
-            alt={`${label} preview`}
-            className="h-20 w-32 rounded border border-border object-cover bg-paper"
-          />
+      {previewSrc && preview === "image" && (
+        <div className="pt-1 space-y-1.5">
+          {!previewBroken ? (
+            <img
+              src={previewSrc}
+              alt={`${label} preview`}
+              referrerPolicy="no-referrer"
+              onError={handlePreviewError}
+              className="h-24 w-40 rounded border border-border object-cover bg-paper"
+            />
+          ) : (
+            <div className="flex items-start gap-2 rounded-md border border-signal/30 bg-signal/5 p-2.5 text-xs text-signal">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                Could not load image preview. If using Google Drive, confirm sharing is set to{" "}
+                <strong>Anyone with the link (Viewer)</strong> and the file is an image (JPG, PNG, WebP).
+              </span>
+            </div>
+          )}
         </div>
       )}
       {value && preview === "file" && (

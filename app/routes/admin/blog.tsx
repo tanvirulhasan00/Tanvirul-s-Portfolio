@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { firestoreService } from "~/lib/firestore";
 import { FirestoreErrorBanner } from "~/components/admin/FirestoreErrorBanner";
+import { SmartImage } from "~/components/ui/smart-image";
 import { adminPath } from "~/lib/admin-path";
 import type { BlogPost } from "~/types";
 
@@ -88,8 +89,20 @@ export default function AdminBlogPage({
               posts.map((post) => (
                 <tr key={post.id} className="hover:bg-paper/20 transition-colors">
                   <td className="p-4 font-medium text-ink">
-                    <div className="line-clamp-1">{post.title}</div>
-                    <div className="text-xs text-ink/50 font-mono">/{post.slug}</div>
+                    <div className="flex items-center gap-3">
+                      {post.coverImageUrl && (
+                        <SmartImage
+                          src={post.coverImageUrl}
+                          alt={post.title}
+                          loading="lazy"
+                          className="h-10 w-16 rounded border border-border object-cover bg-paper shrink-0"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <div className="line-clamp-1">{post.title}</div>
+                        <div className="text-xs text-ink/50 font-mono">/{post.slug}</div>
+                      </div>
+                    </div>
                   </td>
                   <td className="p-4 text-ink/80">{post.tags?.length ? post.tags.join(", ") : "—"}</td>
                   <td className="p-4">

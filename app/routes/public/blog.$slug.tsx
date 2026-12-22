@@ -18,6 +18,7 @@ import {
   resolvePostAuthor,
 } from "~/components/public/BlogAuthorSection";
 import { JsonLd } from "~/components/seo/JsonLd";
+import { SmartImage } from "~/components/ui/smart-image";
 import { buildBlogPostJsonLd, buildSeoMeta, resolveSiteUrl } from "~/lib/seo";
 import type { BlogPost, Profile, SiteSettings, Social } from "~/types";
 
@@ -146,7 +147,7 @@ export default function BlogDetailPage() {
 
         {post.coverImageUrl && (
           <figure className="overflow-hidden rounded-lg border border-border bg-panel">
-            <img
+            <SmartImage
               src={post.coverImageUrl}
               alt={post.title}
               fetchPriority="high"
@@ -158,7 +159,16 @@ export default function BlogDetailPage() {
 
         <div className="rounded-lg border border-border bg-panel p-6 sm:p-10">
           <div className="prose-report">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                img: ({ src, alt, ...props }) => (
+                  <SmartImage src={src || ""} alt={alt || ""} loading="lazy" {...props} />
+                ),
+              }}
+            >
+              {post.content}
+            </ReactMarkdown>
           </div>
         </div>
 

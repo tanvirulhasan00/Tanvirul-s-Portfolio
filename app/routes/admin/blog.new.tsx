@@ -7,6 +7,7 @@ import { firestoreService } from "~/lib/firestore";
 import { getFirebaseAuth } from "~/lib/firebase/client";
 import { FileUploadField } from "~/components/admin/FileUploadField";
 import { adminPath } from "~/lib/admin-path";
+import { normalizeImageUrl } from "~/lib/image-url";
 import { toast } from "~/components/ui/toast";
 import type { AIAssistResponse } from "~/types";
 
@@ -269,11 +270,11 @@ export default function NewBlogPage() {
           .split(",")
           .map((t) => t.trim())
           .filter(Boolean),
-        coverImageUrl: form.coverImageUrl.trim(),
+        coverImageUrl: normalizeImageUrl(form.coverImageUrl),
         authorName: form.authorName.trim(),
         authorTitle: form.authorTitle.trim(),
         authorBio: form.authorBio.trim(),
-        authorAvatarUrl: form.authorAvatarUrl.trim(),
+        authorAvatarUrl: normalizeImageUrl(form.authorAvatarUrl),
         seoTitle: form.seoTitle.trim(),
         seoDescription: form.seoDescription.trim(),
         isPublished: form.isPublished,

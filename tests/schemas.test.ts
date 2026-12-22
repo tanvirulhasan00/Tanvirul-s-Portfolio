@@ -16,6 +16,11 @@ import {
   FALLBACK_SOCIALS,
 } from "../app/lib/fallback-data.ts";
 import { resolvePostAuthor } from "../app/lib/blog-author.ts";
+import {
+  extractGoogleDriveFileId,
+  getImageFallbackUrl,
+  normalizeImageUrl,
+} from "../app/lib/image-url.ts";
 
 describe("Zod validation schemas", () => {
   it("accepts a valid contact message", () => {
@@ -142,5 +147,45 @@ describe("Blog author resolution", () => {
     assert.equal(resolved.summary, "Specializes in API contract testing.");
     assert.equal(resolved.avatarUrl, "https://example.com/ayesha.png");
     assert.equal(resolved.socials.length, 0);
+  });
+});
+
+describe("Image URL normalization (Google Drive / Dropbox / GitHub)", () => {
+  it("converts Google Drive sharing, open, and uc links to direct lh3 URLs", () => {
+    const fileId = "1voOC1k_qXoQQKjfvIyMhJSckhnUMSsjA";
+    const expected = `https://lh3.googleusercontent.com/d/${fileId}`;
+
+    assert.equal(
+      normalizeImageUrl(`https://drive.google.com/file/d/${fileId}/view?usp=sharing`),
+      expected
+    );
+    assert.equal(
+      normalizeImageUrl(`https://drive.google.com/open?id=${fileId}`),
+      expected
+    );
+    assert.equal(
+      normalizeImageUrl(`https://drive.google.com/uc?export=view&id=${fileId}`),
+      expected
+    );
+    assert.equal(extractGoogleDriveFileId(expected), fileId);
+    assert.equal(
+      getImageFallbackUrl(`https://drive.google.com/file/d/${fileId}/view?usp=sharing`),
+      `https://drive.google.com/thumbnail?id=${fileId}&sz=w1600`
+    );
+  });
+
+  it("converts GitHub blob and Dropbox share links and leaves normal HTTPS URLs unchanged", () => {
+    assert.equal(
+      normalizeImageUrl("https://github.com/user/repo/blob/main/assets/cover.png"),
+      "https://raw.githubusercontent.com/user/repo/main/assets/cover.png"
+    );
+    assert.equal(
+      normalizeImageUrl("https://www.dropbox.com/s/abc123/photo.jpg?dl=0"),
+      "https://www.dropbox.com/s/abc123/photo.jpg?raw=1"
+    );
+    assert.equal(
+      normalizeImageUrl("https://images.unsplash.com/photo-123.jpg"),
+      "https://images.unsplash.com/photo-123.jpg"
+    );
   });
 });

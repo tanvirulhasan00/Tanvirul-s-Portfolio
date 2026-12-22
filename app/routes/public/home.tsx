@@ -30,6 +30,7 @@ import { HeroTestRun, type SuiteCheck } from "~/components/public/HeroTestRun";
 import { ContactForm, type ContactActionResult } from "~/components/public/ContactForm";
 import { SocialIcon } from "~/components/public/SocialIcon";
 import { JsonLd } from "~/components/seo/JsonLd";
+import { SmartImage } from "~/components/ui/smart-image";
 import { buildHomeJsonLd, buildSeoMeta, resolveSiteUrl } from "~/lib/seo";
 import type { Skill } from "~/types";
 
@@ -310,7 +311,7 @@ export default function HomePage() {
 
               <div className="flex items-center sm:items-start gap-3.5 sm:gap-4">
                 {profile.avatarUrl && (
-                  <img
+                  <SmartImage
                     src={profile.avatarUrl}
                     alt={`Portrait of ${profile.name}, ${profile.title}`}
                     width={80}
@@ -625,7 +626,7 @@ export default function HomePage() {
                           to={`/work/${project.slug}`}
                           className="block w-full overflow-hidden rounded-md border border-border bg-paper aspect-video"
                         >
-                          <img
+                          <SmartImage
                             src={project.coverImageUrl}
                             alt={project.title}
                             loading="lazy"
@@ -798,7 +799,7 @@ export default function HomePage() {
                   </p>
                   <footer className="flex items-center gap-3">
                     {item.avatarUrl && (
-                      <img
+                      <SmartImage
                         src={item.avatarUrl}
                         alt={item.name}
                         loading="lazy"

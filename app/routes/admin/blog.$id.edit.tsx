@@ -7,6 +7,7 @@ import { firestoreService } from "~/lib/firestore";
 import { FileUploadField } from "~/components/admin/FileUploadField";
 import { FirestoreErrorBanner } from "~/components/admin/FirestoreErrorBanner";
 import { adminPath } from "~/lib/admin-path";
+import { normalizeImageUrl } from "~/lib/image-url";
 import { toast } from "~/components/ui/toast";
 import type { AIAssistResponse } from "~/types";
 
@@ -200,11 +201,11 @@ export default function EditBlogPage({
         excerpt: form.excerpt.trim(),
         content: form.content,
         isPublished: form.isPublished,
-        coverImageUrl: form.coverImageUrl.trim(),
+        coverImageUrl: normalizeImageUrl(form.coverImageUrl),
         authorName: form.authorName.trim(),
         authorTitle: form.authorTitle.trim(),
         authorBio: form.authorBio.trim(),
-        authorAvatarUrl: form.authorAvatarUrl.trim(),
+        authorAvatarUrl: normalizeImageUrl(form.authorAvatarUrl),
         seoTitle: form.seoTitle.trim(),
         seoDescription: form.seoDescription.trim(),
         readTime: Math.max(1, Math.ceil(words / 200)),

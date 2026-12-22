@@ -13,6 +13,7 @@ import { getPublishedProjectBySlug } from "~/lib/server/public-data";
 import { cachedRouteLoader } from "~/lib/client-route-cache";
 import { Breadcrumb } from "~/components/ui/breadcrumb";
 import { JsonLd } from "~/components/seo/JsonLd";
+import { SmartImage } from "~/components/ui/smart-image";
 import { buildProjectDetailJsonLd, buildSeoMeta, resolveSiteUrl } from "~/lib/seo";
 import type { Project, SiteSettings } from "~/types";
 
@@ -147,7 +148,7 @@ export default function WorkDetailPage() {
 
         {project.coverImageUrl && (
           <figure className="overflow-hidden rounded-lg border border-border bg-panel">
-            <img
+            <SmartImage
               src={project.coverImageUrl}
               alt={`${project.title} cover preview`}
               fetchPriority="high"
@@ -159,7 +160,16 @@ export default function WorkDetailPage() {
 
         <div className="rounded-lg border border-border bg-panel p-6 sm:p-10">
           <div className="prose-report">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{project.description}</ReactMarkdown>
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                img: ({ src, alt, ...props }) => (
+                  <SmartImage src={src || ""} alt={alt || ""} loading="lazy" {...props} />
+                ),
+              }}
+            >
+              {project.description}
+            </ReactMarkdown>
           </div>
         </div>
 
@@ -172,7 +182,7 @@ export default function WorkDetailPage() {
                   key={index}
                   className="overflow-hidden rounded-lg border border-border bg-panel"
                 >
-                  <img
+                  <SmartImage
                     src={image}
                     alt={`${project.title} screenshot ${index + 1}`}
                     loading="lazy"

@@ -11,6 +11,7 @@ import { getPublishedProjects } from "~/lib/server/public-data";
 import { cachedRouteLoader, seedRouteCache } from "~/lib/client-route-cache";
 import { Breadcrumb } from "~/components/ui/breadcrumb";
 import { JsonLd } from "~/components/seo/JsonLd";
+import { SmartImage } from "~/components/ui/smart-image";
 import { buildSeoMeta, buildWorkIndexJsonLd, resolveSiteUrl } from "~/lib/seo";
 import type { Project, SiteSettings } from "~/types";
 
@@ -229,7 +230,7 @@ export default function WorkPage() {
                         to={`/work/${project.slug}`}
                         className="block w-full overflow-hidden rounded-md border border-border aspect-video bg-paper"
                       >
-                        <img
+                        <SmartImage
                           src={project.coverImageUrl}
                           alt={project.title}
                           loading="lazy"
