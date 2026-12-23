@@ -303,7 +303,10 @@ export default function WorkPage() {
                           aria-label={`Open live artifact for ${project.title}`}
                           className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
                         >
-                          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                          <ExternalLink
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          />
                         </a>
                       )}
                       {project.repoUrl && (
