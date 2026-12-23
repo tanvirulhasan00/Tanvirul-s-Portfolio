@@ -10,6 +10,7 @@ import {
 } from "react-router";
 import { cachedRouteLoader, seedRouteCache } from "~/lib/client-route-cache";
 import {
+  BadgeCheck,
   Check,
   Copy,
   Download,
@@ -19,6 +20,7 @@ import {
   Mail,
   Phone,
   FileCheck2,
+  Star,
 } from "lucide-react";
 import {
   getHomePageData,
@@ -150,6 +152,17 @@ const LEVEL_SEGMENTS: Record<Skill["level"], number> = {
   advanced: 3,
   expert: 4,
 };
+
+function getInitials(name: string): string {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || "")
+      .join("") || "?"
+  );
+}
 
 function formatPeriod(start: string, end?: string, current?: boolean): string {
   const formatPart = (val: string) => {
@@ -781,41 +794,107 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 7. Testimonials (rendered only when published entries exist) */}
+      {/* 7. Testimonials (3-column masonry layout matching reference, styled in portfolio palette) */}
       {testimonials.length > 0 && (
         <section id="testimonials" className="py-16 sm:py-20 px-4 sm:px-6 bg-panel border-b border-border">
           <div className="max-w-6xl mx-auto">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink mb-8">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink text-center mb-10 sm:mb-12">
               Endorsements
             </h2>
-            <div className="grid gap-6 md:grid-cols-2">
-              {testimonials.map((item) => (
-                <blockquote
-                  key={item.id}
-                  className="border-l-2 border-pass bg-paper/50 p-6 rounded-r-lg space-y-4"
-                >
-                  <p className="text-sm sm:text-base text-ink/90 leading-relaxed">
-                    “{item.content}”
-                  </p>
-                  <footer className="flex items-center gap-3">
-                    {item.avatarUrl && (
-                      <SmartImage
-                        src={item.avatarUrl}
-                        alt={item.name}
-                        loading="lazy"
-                        className="h-10 w-10 rounded-full object-cover border border-border"
-                      />
-                    )}
-                    <div>
-                      <p className="text-sm font-semibold text-ink">{item.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {item.role}
-                        {item.company ? `, ${item.company}` : ""}
-                      </p>
+            <div
+              className={
+                testimonials.length === 1
+                  ? "max-w-md mx-auto"
+                  : testimonials.length === 2
+                  ? "columns-1 md:columns-2 gap-6 max-w-4xl mx-auto"
+                  : "columns-1 md:columns-2 lg:columns-3 gap-6"
+              }
+            >
+              {testimonials.map((item) => {
+                const rating = Math.min(5, Math.max(1, Math.round(item.rating || 5)));
+                return (
+                  <blockquote
+                    key={item.id}
+                    className="relative mb-6 break-inside-avoid border border-border bg-paper/45 p-6 transition-colors hover:border-pass/50"
+                  >
+                    {/* Subtle corner ticks matching the reference card framing */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-px -left-px h-2.5 w-2.5 border-t-2 border-l-2 border-ink/45"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -bottom-px -right-px h-2.5 w-2.5 border-b-2 border-r-2 border-ink/45"
+                    />
+
+                    {/* Top row: star rating + verified mark */}
+                    <div className="flex items-center justify-between gap-3 mb-4">
+                      <div
+                        className="flex items-center gap-0.5"
+                        aria-label={`${rating} out of 5 stars`}
+                      >
+                        {[1, 2, 3, 4, 5].map((starIdx) => (
+                          <Star
+                            key={starIdx}
+                            className={`h-3.5 w-3.5 ${
+                              starIdx <= rating
+                                ? "text-warn fill-warn"
+                                : "text-border fill-transparent"
+                            }`}
+                            aria-hidden="true"
+                          />
+                        ))}
+                      </div>
+                      <span
+                        className="inline-flex h-6 w-6 items-center justify-center rounded bg-pass/10 text-pass shrink-0"
+                        title="Verified endorsement"
+                        aria-hidden="true"
+                      >
+                        <BadgeCheck className="h-3.5 w-3.5" />
+                      </span>
                     </div>
-                  </footer>
-                </blockquote>
-              ))}
+
+                    {/* Quote body */}
+                    <div className="space-y-1">
+                      <span
+                        aria-hidden="true"
+                        className="block font-mono text-base leading-none text-pass/60 select-none"
+                      >
+                        “
+                      </span>
+                      <p className="text-sm leading-relaxed text-ink/85">{item.content}</p>
+                    </div>
+
+                    {/* Divider + author footer */}
+                    <footer className="mt-5 pt-4 border-t border-border/80 flex items-center gap-3">
+                      {item.avatarUrl ? (
+                        <SmartImage
+                          src={item.avatarUrl}
+                          alt={item.name}
+                          loading="lazy"
+                          className="h-10 w-10 rounded-full object-cover border border-border shrink-0"
+                        />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-ink/8 font-mono text-xs font-semibold text-ink shrink-0"
+                        >
+                          {getInitials(item.name)}
+                        </span>
+                      )}
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-ink leading-tight truncate">
+                          {item.name}
+                        </p>
+                        <p className="mt-0.5 font-mono text-xs text-muted-foreground truncate">
+                          {item.role}
+                          {item.company ? ` · ${item.company}` : ""}
+                        </p>
+                      </div>
+                    </footer>
+                  </blockquote>
+                );
+              })}
             </div>
           </div>
         </section>
