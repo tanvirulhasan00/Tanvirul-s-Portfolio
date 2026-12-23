@@ -36,6 +36,7 @@ import {
   ContactForm,
   type ContactActionResult,
 } from "~/components/public/ContactForm";
+import { MobileSlider } from "~/components/public/MobileSlider";
 import { SocialIcon } from "~/components/public/SocialIcon";
 import { JsonLd } from "~/components/seo/JsonLd";
 import { SmartImage } from "~/components/ui/smart-image";
@@ -647,12 +648,12 @@ export default function HomePage() {
       {projects.length > 0 && (
         <section
           id="projects"
-          className="py-18 sm:py-24 px-4 sm:px-6 border-b border-border"
+          className="py-14 sm:py-24 px-4 sm:px-6 border-b border-border"
         >
           <div className="max-w-6xl mx-auto">
-            <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+            <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12 lg:items-start">
               {/* Left sticky editorial header rail */}
-              <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+              <div className="min-w-0 lg:col-span-4 lg:sticky lg:top-24 space-y-4">
                 <div className="space-y-3">
                   <div className="inline-flex items-center gap-2.5">
                     <span className="h-px w-6 bg-pass" aria-hidden="true" />
@@ -686,27 +687,31 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Right wide, low-height single-row cards (newest at top, max 8) */}
-              <div className="lg:col-span-8 space-y-4">
-                {projects.slice(0, 8).map((project, idx) => (
-                  <article
-                    key={project.id}
-                    className="group relative overflow-hidden rounded-xl border border-border/80 bg-panel shadow-[0_1px_2px_rgba(20,32,43,0.04)] transition-all duration-200 hover:border-pass/45 hover:shadow-[0_10px_26px_-12px_rgba(20,32,43,0.14)]"
-                  >
-                    {/* Delicate left emerald hairline */}
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-y-0 left-0 w-[3.5px] bg-gradient-to-b from-pass/80 via-pass/35 to-transparent"
-                    />
+              {/* Right wide, low-height single-row cards on desktop; swipeable slider on mobile (newest at top, max 8) */}
+              <div className="min-w-0 w-full lg:col-span-8">
+                <MobileSlider
+                  label="Case files"
+                  desktopClassName="md:block md:space-y-4"
+                >
+                  {projects.slice(0, 8).map((project, idx) => (
+                    <article
+                      key={project.id}
+                      className="group relative h-full md:h-auto w-full max-w-full overflow-hidden rounded-xl border border-border/80 bg-panel shadow-[0_1px_2px_rgba(20,32,43,0.04)] transition-all duration-200 hover:border-pass/45 hover:shadow-[0_10px_26px_-12px_rgba(20,32,43,0.14)]"
+                    >
+                      {/* Delicate left emerald hairline */}
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-y-0 left-0 w-[3.5px] bg-gradient-to-b from-pass/80 via-pass/35 to-transparent"
+                      />
 
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 px-6 py-5 sm:px-7 sm:py-6">
+                      <div className="h-full flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 p-4 pl-5 sm:px-7 sm:py-6">
                       {/* Left: thumbnail/medallion + title + description */}
-                      <div className="flex items-center gap-4 sm:gap-5 min-w-0 flex-1">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-5 min-w-0 flex-1">
                         {project.coverImageUrl ? (
                           <Link
                             to={`/work/${project.slug}`}
                             prefetch="intent"
-                            className="block h-20 w-32 shrink-0 overflow-hidden rounded-lg border border-border/80 bg-paper"
+                            className="block h-36 w-full sm:h-20 sm:w-32 shrink-0 overflow-hidden rounded-lg border border-border/80 bg-paper"
                           >
                             <SmartImage
                               src={project.coverImageUrl}
@@ -716,17 +721,33 @@ export default function HomePage() {
                             />
                           </Link>
                         ) : (
-                          <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pass/8 text-pass ring-1 ring-pass/15">
-                            <FileCheck2 className="h-5 w-5" aria-hidden="true" />
-                          </span>
+                          <div className="flex items-center justify-between sm:block shrink-0">
+                            <span className="inline-flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-pass/8 text-pass ring-1 ring-pass/15">
+                              <FileCheck2 className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+                            </span>
+                            <div className="flex items-center gap-2 sm:hidden">
+                              <span className="font-mono text-xs font-semibold text-pass">
+                                {String(idx + 1).padStart(2, "0")}
+                              </span>
+                              {project.featured && (
+                                <span className="inline-flex items-center rounded-full bg-pass/10 px-2.5 py-0.5 text-[11px] font-medium text-pass">
+                                  Featured
+                                </span>
+                              )}
+                            </div>
+                          </div>
                         )}
 
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="font-mono text-xs font-semibold text-pass shrink-0">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className={`font-mono text-xs font-semibold text-pass shrink-0 ${
+                                project.coverImageUrl ? "inline" : "hidden sm:inline"
+                              }`}
+                            >
                               {String(idx + 1).padStart(2, "0")}
                             </span>
-                            <h3 className="font-display text-lg sm:text-xl font-semibold tracking-tight text-ink truncate">
+                            <h3 className="font-display text-base sm:text-xl font-semibold tracking-tight text-ink leading-snug line-clamp-2 sm:truncate">
                               <Link
                                 to={`/work/${project.slug}`}
                                 prefetch="intent"
@@ -748,26 +769,26 @@ export default function HomePage() {
                       </div>
 
                       {/* Right: compact tech tags + icon links + inspect */}
-                      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-16 sm:pl-0">
+                      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3 shrink-0 pt-3 border-t border-border/70 sm:pt-0 sm:border-t-0">
                         {project.technologies.length > 0 && (
-                          <div className="hidden md:flex items-center gap-1.5">
+                          <div className="flex sm:hidden md:flex items-center flex-wrap gap-1.5 min-w-0">
                             {project.technologies.slice(0, 2).map((tech) => (
                               <span
                                 key={tech}
-                                className="rounded-full bg-paper border border-border/70 px-3 py-1 text-xs font-medium text-ink/75 max-w-[120px] truncate"
+                                className="rounded-full bg-paper border border-border/70 px-2.5 sm:px-3 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium text-ink/75 max-w-[115px] truncate"
                               >
                                 {tech}
                               </span>
                             ))}
                             {project.technologies.length > 2 && (
-                              <span className="rounded-full bg-paper border border-border/70 px-2 py-1 font-mono text-xs text-muted-foreground">
+                              <span className="rounded-full bg-paper border border-border/70 px-2 py-0.5 sm:py-1 font-mono text-[11px] sm:text-xs text-muted-foreground">
                                 +{project.technologies.length - 2}
                               </span>
                             )}
                           </div>
                         )}
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 ml-auto sm:ml-0 shrink-0">
                           {project.liveUrl && (
                             <a
                               href={project.liveUrl}
@@ -775,9 +796,9 @@ export default function HomePage() {
                               rel="noopener noreferrer"
                               title="Open live artifact"
                               aria-label={`Open live artifact for ${project.title}`}
-                              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
+                              className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
                             >
-                              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                              <ExternalLink className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                             </a>
                           )}
                           {project.repoUrl && (
@@ -787,19 +808,19 @@ export default function HomePage() {
                               rel="noopener noreferrer"
                               title="View repository"
                               aria-label={`View repository for ${project.title}`}
-                              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
+                              className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
                             >
-                              <FolderGit2 className="h-4 w-4" aria-hidden="true" />
+                              <FolderGit2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                             </a>
                           )}
                           <Link
                             to={`/work/${project.slug}`}
                             prefetch="intent"
-                            className="inline-flex items-center gap-1 pl-1.5 text-sm font-semibold text-pass hover:text-ink transition-colors"
+                            className="inline-flex items-center gap-1 pl-1 text-xs sm:text-sm font-semibold text-pass hover:text-ink transition-colors"
                           >
                             <span>Inspect</span>
                             <ArrowUpRight
-                              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                              className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                               aria-hidden="true"
                             />
                           </Link>
@@ -808,20 +829,21 @@ export default function HomePage() {
                     </div>
                   </article>
                 ))}
+                </MobileSlider>
               </div>
             </div>
           </div>
         </section>
       )}
 
-      {/* 5. Blog — Refined Editorial Writing & Field Notes */}
+      {/* 5. Blog — Refined Editorial Writing & Field Notes (slider on mobile, magazine grid on desktop) */}
       {blogPosts.length > 0 && (
         <section
           id="blog"
-          className="py-18 sm:py-24 px-4 sm:px-6 bg-panel border-b border-border"
+          className="py-14 sm:py-24 px-4 sm:px-6 bg-panel border-b border-border"
         >
           <div className="max-w-6xl mx-auto">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-12">
               <div className="space-y-2.5">
                 <div className="inline-flex items-center gap-2.5">
                   <span className="h-px w-6 bg-pass" aria-hidden="true" />
@@ -847,13 +869,14 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div
-              className={
+            <MobileSlider
+              label="Articles"
+              desktopClassName={
                 blogPosts.length === 1
-                  ? "max-w-3xl"
+                  ? "md:block max-w-3xl"
                   : blogPosts.length === 2
-                    ? "grid gap-6 md:grid-cols-2"
-                    : "grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+                    ? "md:grid md:gap-6 md:grid-cols-2"
+                    : "md:grid md:gap-6 md:grid-cols-2 lg:grid-cols-3"
               }
             >
               {blogPosts.map((post) => {
@@ -861,7 +884,7 @@ export default function HomePage() {
                 return (
                   <article
                     key={post.id}
-                    className="group relative flex flex-col overflow-hidden rounded-xl border border-border/80 bg-paper/40 transition-all duration-200 hover:bg-panel hover:border-pass/45 hover:shadow-[0_10px_28px_-14px_rgba(20,32,43,0.12)]"
+                    className="group relative h-full flex flex-col overflow-hidden rounded-xl border border-border/80 bg-paper/40 transition-all duration-200 hover:bg-panel hover:border-pass/45 hover:shadow-[0_10px_28px_-14px_rgba(20,32,43,0.12)]"
                   >
                     {post.coverImageUrl ? (
                       <Link
@@ -953,21 +976,21 @@ export default function HomePage() {
                   </article>
                 );
               })}
-            </div>
+            </MobileSlider>
           </div>
         </section>
       )}
 
-      {/* 6. Education — Refined Editorial Layout */}
+      {/* 6. Education — Refined Editorial Layout (slider on mobile, stacked editorial on desktop) */}
       {educations.length > 0 && (
         <section
           id="education"
-          className="py-18 sm:py-24 px-4 sm:px-6 border-b border-border"
+          className="py-14 sm:py-24 px-4 sm:px-6 border-b border-border"
         >
           <div className="max-w-6xl mx-auto">
-            <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+            <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12 lg:items-start">
               {/* Left editorial header rail */}
-              <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-3">
+              <div className="min-w-0 lg:col-span-4 lg:sticky lg:top-24 space-y-3">
                 <div className="inline-flex items-center gap-2.5">
                   <span className="h-px w-6 bg-pass" aria-hidden="true" />
                   <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-pass font-medium">
@@ -984,12 +1007,16 @@ export default function HomePage() {
               </div>
 
               {/* Right refined degree cards */}
-              <div className="lg:col-span-8 space-y-5">
-                {educations.map((edu) => (
-                  <article
-                    key={edu.id}
-                    className="group relative overflow-hidden rounded-xl border border-border/80 bg-panel shadow-[0_1px_2px_rgba(20,32,43,0.04)] transition-all duration-200 hover:border-pass/40 hover:shadow-[0_8px_24px_-12px_rgba(20,32,43,0.12)]"
-                  >
+              <div className="min-w-0 w-full lg:col-span-8">
+                <MobileSlider
+                  label="Education"
+                  desktopClassName="md:block md:space-y-5"
+                >
+                  {educations.map((edu) => (
+                    <article
+                      key={edu.id}
+                      className="group relative h-full md:h-auto overflow-hidden rounded-xl border border-border/80 bg-panel shadow-[0_1px_2px_rgba(20,32,43,0.04)] transition-all duration-200 hover:border-pass/40 hover:shadow-[0_8px_24px_-12px_rgba(20,32,43,0.12)]"
+                    >
                     {/* Delicate top emerald hairline */}
                     <div
                       aria-hidden="true"
@@ -1060,30 +1087,33 @@ export default function HomePage() {
                     </div>
                   </article>
                 ))}
+                </MobileSlider>
               </div>
             </div>
           </div>
         </section>
       )}
 
-      {/* 7. Testimonials (3-column masonry layout matching reference, styled in portfolio palette) */}
+      {/* 7. Testimonials (slider on mobile, 3-column masonry on desktop) */}
       {testimonials.length > 0 && (
         <section
           id="testimonials"
-          className="py-16 sm:py-20 px-4 sm:px-6 bg-panel border-b border-border"
+          className="py-14 sm:py-20 px-4 sm:px-6 bg-panel border-b border-border"
         >
           <div className="max-w-6xl mx-auto">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink text-center mb-10 sm:mb-12">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink text-center mb-8 sm:mb-12">
               Endorsements
             </h2>
-            <div
-              className={
+            <MobileSlider
+              label="Endorsements"
+              desktopClassName={
                 testimonials.length === 1
-                  ? "max-w-md mx-auto"
+                  ? "md:block max-w-md mx-auto"
                   : testimonials.length === 2
-                    ? "columns-1 md:columns-2 gap-6 max-w-4xl mx-auto"
-                    : "columns-1 md:columns-2 lg:columns-3 gap-6"
+                    ? "md:block md:columns-2 md:gap-6 max-w-4xl mx-auto"
+                    : "md:block md:columns-2 lg:columns-3 md:gap-6"
               }
+              itemClassName="md:mb-6 md:break-inside-avoid"
             >
               {testimonials.map((item) => {
                 const rating = Math.min(
@@ -1093,56 +1123,58 @@ export default function HomePage() {
                 return (
                   <blockquote
                     key={item.id}
-                    className="relative mb-6 break-inside-avoid border border-border bg-paper/45 p-6 transition-colors hover:border-pass/50"
+                    className="relative h-full md:h-auto flex flex-col justify-between border border-border bg-paper/45 p-6 transition-colors hover:border-pass/50"
                   >
-                    {/* Subtle corner ticks matching the reference card framing */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -top-px -left-px h-2.5 w-2.5 border-t-2 border-l-2 border-ink/45"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -bottom-px -right-px h-2.5 w-2.5 border-b-2 border-r-2 border-ink/45"
-                    />
+                    <div>
+                      {/* Subtle corner ticks matching the reference card framing */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-px -left-px h-2.5 w-2.5 border-t-2 border-l-2 border-ink/45"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -bottom-px -right-px h-2.5 w-2.5 border-b-2 border-r-2 border-ink/45"
+                      />
 
-                    {/* Top row: star rating + verified mark */}
-                    <div className="flex items-center justify-between gap-3 mb-4">
-                      <div
-                        className="flex items-center gap-0.5"
-                        aria-label={`${rating} out of 5 stars`}
-                      >
-                        {[1, 2, 3, 4, 5].map((starIdx) => (
-                          <Star
-                            key={starIdx}
-                            className={`h-3.5 w-3.5 ${
-                              starIdx <= rating
-                                ? "text-warn fill-warn"
-                                : "text-border fill-transparent"
-                            }`}
-                            aria-hidden="true"
-                          />
-                        ))}
+                      {/* Top row: star rating + verified mark */}
+                      <div className="flex items-center justify-between gap-3 mb-4">
+                        <div
+                          className="flex items-center gap-0.5"
+                          aria-label={`${rating} out of 5 stars`}
+                        >
+                          {[1, 2, 3, 4, 5].map((starIdx) => (
+                            <Star
+                              key={starIdx}
+                              className={`h-3.5 w-3.5 ${
+                                starIdx <= rating
+                                  ? "text-warn fill-warn"
+                                  : "text-border fill-transparent"
+                              }`}
+                              aria-hidden="true"
+                            />
+                          ))}
+                        </div>
+                        <span
+                          className="inline-flex h-6 w-6 items-center justify-center rounded bg-pass/10 text-pass shrink-0"
+                          title="Verified endorsement"
+                          aria-hidden="true"
+                        >
+                          <BadgeCheck className="h-3.5 w-3.5" />
+                        </span>
                       </div>
-                      <span
-                        className="inline-flex h-6 w-6 items-center justify-center rounded bg-pass/10 text-pass shrink-0"
-                        title="Verified endorsement"
-                        aria-hidden="true"
-                      >
-                        <BadgeCheck className="h-3.5 w-3.5" />
-                      </span>
-                    </div>
 
-                    {/* Quote body */}
-                    <div className="space-y-1">
-                      <span
-                        aria-hidden="true"
-                        className="block font-mono text-base leading-none text-pass/60 select-none"
-                      >
-                        “
-                      </span>
-                      <p className="text-sm leading-relaxed text-ink/85">
-                        {item.content}
-                      </p>
+                      {/* Quote body */}
+                      <div className="space-y-1">
+                        <span
+                          aria-hidden="true"
+                          className="block font-mono text-base leading-none text-pass/60 select-none"
+                        >
+                          “
+                        </span>
+                        <p className="text-sm leading-relaxed text-ink/85">
+                          {item.content}
+                        </p>
+                      </div>
                     </div>
 
                     {/* Divider + author footer */}
@@ -1175,7 +1207,7 @@ export default function HomePage() {
                   </blockquote>
                 );
               })}
-            </div>
+            </MobileSlider>
           </div>
         </section>
       )}

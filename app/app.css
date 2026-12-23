@@ -135,6 +135,15 @@
   white-space: nowrap !important;
 }
 
+/* Hide scrollbars cleanly on touch carousels while preserving scroll/swipe */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Validate inputs only after interaction (Modern Web Guidance) */
 .field-control {
   font-size: max(1rem, 0.9375rem);

@@ -216,123 +216,121 @@ export default function WorkPage() {
             )}
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="grid gap-6 md:grid-cols-2">
             {filtered.map((project, idx) => (
               <article
                 key={project.id}
-                className="group relative overflow-hidden rounded-xl border border-border/80 bg-panel shadow-[0_1px_2px_rgba(20,32,43,0.04)] transition-all duration-200 hover:border-pass/45 hover:shadow-[0_10px_26px_-12px_rgba(20,32,43,0.14)]"
+                className="group relative flex flex-col overflow-hidden rounded-xl border border-border/80 bg-panel shadow-[0_1px_2px_rgba(20,32,43,0.04)] transition-all duration-200 hover:border-pass/45 hover:shadow-[0_12px_32px_-14px_rgba(20,32,43,0.16)]"
               >
                 <div
                   aria-hidden="true"
-                  className="absolute inset-y-0 left-0 w-[3.5px] bg-gradient-to-b from-pass/80 via-pass/35 to-transparent"
+                  className="h-[2px] w-full bg-gradient-to-r from-pass/80 via-pass/30 to-transparent"
                 />
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 px-6 py-5 sm:px-7 sm:py-6">
-                  <div className="flex items-center gap-4 sm:gap-5 min-w-0 flex-1">
-                    {project.coverImageUrl ? (
-                      <Link
-                        to={`/work/${project.slug}`}
-                        prefetch="intent"
-                        className="block h-20 w-32 shrink-0 overflow-hidden rounded-lg border border-border/80 bg-paper"
-                      >
-                        <SmartImage
-                          src={project.coverImageUrl}
-                          alt={project.title}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </Link>
-                    ) : (
-                      <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pass/8 text-pass ring-1 ring-pass/15">
-                        <FileCheck2 className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                    )}
+                {project.coverImageUrl && (
+                  <Link
+                    to={`/work/${project.slug}`}
+                    prefetch="intent"
+                    className="block overflow-hidden border-b border-border/70 bg-paper aspect-[16/9]"
+                  >
+                    <SmartImage
+                      src={project.coverImageUrl}
+                      alt={project.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </Link>
+                )}
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="font-mono text-xs font-semibold text-pass shrink-0">
+                <div className="flex flex-1 flex-col justify-between gap-6 p-7 sm:p-8">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="inline-flex items-center gap-2.5 min-w-0">
+                        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pass/8 text-pass ring-1 ring-pass/15">
+                          <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <span className="font-mono text-xs font-semibold text-ink/80">
                           {String(idx + 1).padStart(2, "0")}
                         </span>
-                        <h2 className="font-display text-lg sm:text-xl font-semibold tracking-tight text-ink truncate">
-                          <Link
-                            to={`/work/${project.slug}`}
-                            prefetch="intent"
-                            className="hover:text-pass transition-colors"
-                          >
-                            {project.title}
-                          </Link>
-                        </h2>
                         {project.featured && (
-                          <span className="hidden sm:inline-flex shrink-0 items-center rounded-full bg-pass/10 px-2.5 py-0.5 text-[11px] font-medium text-pass">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-pass/10 px-2.5 py-0.5 text-[11px] font-medium text-pass">
+                            <span className="h-1.5 w-1.5 rounded-full bg-pass" aria-hidden="true" />
                             Featured
                           </span>
                         )}
                       </div>
-                      <p className="mt-1.5 text-sm sm:text-[15px] text-muted-foreground leading-relaxed line-clamp-2">
-                        {project.shortDescription}
-                      </p>
-                    </div>
-                  </div>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-16 sm:pl-0">
-                    {project.technologies.length > 0 && (
-                      <div className="hidden md:flex items-center gap-1.5">
-                        {project.technologies.slice(0, 3).map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded-full bg-paper border border-border/70 px-3 py-1 text-xs font-medium text-ink/75 max-w-[130px] truncate"
+                      <div className="flex items-center gap-2 shrink-0">
+                        {project.liveUrl && (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Open live artifact"
+                            aria-label={`Open live artifact for ${project.title}`}
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
                           >
-                            {tech}
-                          </span>
-                        ))}
-                        {project.technologies.length > 3 && (
-                          <span className="rounded-full bg-paper border border-border/70 px-2 py-1 font-mono text-xs text-muted-foreground">
-                            +{project.technologies.length - 3}
-                          </span>
+                            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                          </a>
+                        )}
+                        {project.repoUrl && (
+                          <a
+                            href={project.repoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="View repository"
+                            aria-label={`View repository for ${project.title}`}
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
+                          >
+                            <FolderGit2 className="h-4 w-4" aria-hidden="true" />
+                          </a>
                         )}
                       </div>
-                    )}
-
-                    <div className="flex items-center gap-2">
-                      {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="Open live artifact"
-                          aria-label={`Open live artifact for ${project.title}`}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
-                        >
-                          <ExternalLink
-                            className="h-4 w-4"
-                            aria-hidden="true"
-                          />
-                        </a>
-                      )}
-                      {project.repoUrl && (
-                        <a
-                          href={project.repoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="View repository"
-                          aria-label={`View repository for ${project.title}`}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
-                        >
-                          <FolderGit2 className="h-4 w-4" aria-hidden="true" />
-                        </a>
-                      )}
-                      <Link
-                        to={`/work/${project.slug}`}
-                        prefetch="intent"
-                        className="inline-flex items-center gap-1 pl-1.5 text-sm font-semibold text-pass hover:text-ink transition-colors"
-                      >
-                        <span>Inspect</span>
-                        <ArrowUpRight
-                          className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                          aria-hidden="true"
-                        />
-                      </Link>
                     </div>
+
+                    <div className="space-y-1.5">
+                      <p className="font-mono text-xs font-medium text-pass tracking-tight">
+                        /{project.slug}
+                      </p>
+                      <h2 className="font-display text-2xl sm:text-[1.6rem] font-semibold tracking-tight text-ink leading-snug">
+                        <Link
+                          to={`/work/${project.slug}`}
+                          prefetch="intent"
+                          className="hover:text-pass transition-colors"
+                        >
+                          {project.title}
+                        </Link>
+                      </h2>
+                    </div>
+
+                    <p className="pl-4 border-l-2 border-pass/25 text-sm sm:text-[15px] text-muted-foreground leading-relaxed">
+                      {project.shortDescription}
+                    </p>
+                  </div>
+
+                  <div className="pt-5 border-t border-border/70 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.technologies.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-full bg-paper border border-border/70 px-3 py-1 text-xs font-medium text-ink/80"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+
+                    <Link
+                      to={`/work/${project.slug}`}
+                      prefetch="intent"
+                      className="inline-flex items-center gap-1 text-sm font-semibold text-pass hover:text-ink transition-colors ml-auto"
+                    >
+                      <span>Read case file</span>
+                      <ArrowUpRight
+                        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </Link>
                   </div>
                 </div>
               </article>
