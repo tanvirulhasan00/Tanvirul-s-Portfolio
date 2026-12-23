@@ -8,6 +8,8 @@ interface MobileSliderProps {
   desktopClassName: string;
   /** Optional extra classes on each slide wrapper (e.g. "md:mb-6 md:break-inside-avoid") */
   itemClassName?: string;
+  /** Cross-axis alignment on mobile flex track: "start" prevents short cards from stretching to match a tall card */
+  align?: "start" | "stretch";
 }
 
 /**
@@ -20,6 +22,7 @@ export function MobileSlider({
   label,
   desktopClassName,
   itemClassName = "",
+  align = "stretch",
 }: MobileSliderProps) {
   const items = Children.toArray(children);
   const count = items.length;
@@ -99,7 +102,7 @@ export function MobileSlider({
           aria-label={isScrollableOnMobile ? label : undefined}
           className={
             isScrollableOnMobile
-              ? `flex items-stretch gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth scroll-px-4 -mx-4 px-4 pb-3 no-scrollbar md:mx-0 md:px-0 md:pb-0 md:overflow-visible md:snap-none ${desktopClassName}`
+              ? `flex ${align === "start" ? "items-start" : "items-stretch"} gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth scroll-px-4 -mx-4 px-4 pb-3 no-scrollbar md:mx-0 md:px-0 md:pb-0 md:overflow-visible md:snap-none ${desktopClassName}`
               : desktopClassName
           }
         >

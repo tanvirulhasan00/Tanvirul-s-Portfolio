@@ -11,7 +11,6 @@ import {
 import { cachedRouteLoader, seedRouteCache } from "~/lib/client-route-cache";
 import {
   ArrowUpRight,
-  BadgeCheck,
   Check,
   Clock,
   Copy,
@@ -38,6 +37,7 @@ import {
 } from "~/components/public/ContactForm";
 import { MobileSlider } from "~/components/public/MobileSlider";
 import { SocialIcon } from "~/components/public/SocialIcon";
+import { TestimonialCard } from "~/components/public/TestimonialCard";
 import { JsonLd } from "~/components/seo/JsonLd";
 import { SmartImage } from "~/components/ui/smart-image";
 import { buildHomeJsonLd, buildSeoMeta, resolveSiteUrl } from "~/lib/seo";
@@ -178,17 +178,6 @@ const LEVEL_SEGMENTS: Record<Skill["level"], number> = {
   advanced: 3,
   expert: 4,
 };
-
-function getInitials(name: string): string {
-  return (
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() || "")
-      .join("") || "?"
-  );
-}
 
 function formatPeriod(start: string, end?: string, current?: boolean): string {
   const formatPart = (val: string) => {
@@ -1094,123 +1083,71 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 7. Testimonials (slider on mobile, 3-column masonry on desktop) */}
-      {testimonials.length > 0 && (
-        <section
-          id="testimonials"
-          className="py-14 sm:py-20 px-4 sm:px-6 bg-panel border-b border-border"
-        >
-          <div className="max-w-6xl mx-auto">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink text-center mb-8 sm:mb-12">
-              Endorsements
-            </h2>
-            <MobileSlider
-              label="Endorsements"
-              desktopClassName={
-                testimonials.length === 1
-                  ? "md:block max-w-md mx-auto"
-                  : testimonials.length === 2
-                    ? "md:block md:columns-2 md:gap-6 max-w-4xl mx-auto"
-                    : "md:block md:columns-2 lg:columns-3 md:gap-6"
-              }
-              itemClassName="md:mb-6 md:break-inside-avoid"
-            >
-              {testimonials.map((item) => {
-                const rating = Math.min(
-                  5,
-                  Math.max(1, Math.round(item.rating || 5)),
-                );
-                return (
-                  <blockquote
-                    key={item.id}
-                    className="relative h-full md:h-auto flex flex-col justify-between border border-border bg-paper/45 p-6 transition-colors hover:border-pass/50"
-                  >
-                    <div>
-                      {/* Subtle corner ticks matching the reference card framing */}
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -top-px -left-px h-2.5 w-2.5 border-t-2 border-l-2 border-ink/45"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -bottom-px -right-px h-2.5 w-2.5 border-b-2 border-r-2 border-ink/45"
-                      />
+      {/* 7. Testimonials — Refined Editorial Endorsements (slider on mobile, masonry on web) */}
+      {testimonials.length > 0 && (() => {
+        const avgRating = (
+          testimonials.reduce(
+            (sum, t) => sum + Math.min(5, Math.max(1, Number(t.rating) || 5)),
+            0,
+          ) / testimonials.length
+        ).toFixed(1);
 
-                      {/* Top row: star rating + verified mark */}
-                      <div className="flex items-center justify-between gap-3 mb-4">
-                        <div
-                          className="flex items-center gap-0.5"
-                          aria-label={`${rating} out of 5 stars`}
-                        >
-                          {[1, 2, 3, 4, 5].map((starIdx) => (
-                            <Star
-                              key={starIdx}
-                              className={`h-3.5 w-3.5 ${
-                                starIdx <= rating
-                                  ? "text-warn fill-warn"
-                                  : "text-border fill-transparent"
-                              }`}
-                              aria-hidden="true"
-                            />
-                          ))}
-                        </div>
-                        <span
-                          className="inline-flex h-6 w-6 items-center justify-center rounded bg-pass/10 text-pass shrink-0"
-                          title="Verified endorsement"
-                          aria-hidden="true"
-                        >
-                          <BadgeCheck className="h-3.5 w-3.5" />
-                        </span>
-                      </div>
+        return (
+          <section
+            id="testimonials"
+            className="py-14 sm:py-24 px-4 sm:px-6 bg-panel border-b border-border"
+          >
+            <div className="max-w-6xl mx-auto">
+              {/* Editorial header row */}
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-12">
+                <div className="space-y-2.5">
+                  <div className="inline-flex items-center gap-2.5">
+                    <span className="h-px w-6 bg-pass" aria-hidden="true" />
+                    <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-pass font-medium">
+                      Peer Reviews
+                    </span>
+                  </div>
+                  <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+                    Endorsements
+                  </h2>
+                  <p className="text-sm sm:text-base text-muted-foreground max-w-[54ch]">
+                    Notes from teammates, engineering leads, and collaborators on verification rigor and delivery.
+                  </p>
+                </div>
 
-                      {/* Quote body */}
-                      <div className="space-y-1">
-                        <span
-                          aria-hidden="true"
-                          className="block font-mono text-base leading-none text-pass/60 select-none"
-                        >
-                          “
-                        </span>
-                        <p className="text-sm leading-relaxed text-ink/85">
-                          {item.content}
-                        </p>
-                      </div>
-                    </div>
+                <div className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full border border-border/90 bg-paper/70 px-3.5 py-1.5 font-mono text-xs text-ink">
+                  <Star className="h-3.5 w-3.5 text-warn fill-warn shrink-0" aria-hidden="true" />
+                  <span className="font-semibold">{avgRating}</span>
+                  <span className="text-border" aria-hidden="true">/</span>
+                  <span className="text-muted-foreground">
+                    {testimonials.length}{" "}
+                    {testimonials.length === 1 ? "review" : "reviews"}
+                  </span>
+                </div>
+              </div>
 
-                    {/* Divider + author footer */}
-                    <footer className="mt-5 pt-4 border-t border-border/80 flex items-center gap-3">
-                      {item.avatarUrl ? (
-                        <SmartImage
-                          src={item.avatarUrl}
-                          alt={item.name}
-                          loading="lazy"
-                          className="h-10 w-10 rounded-full object-cover border border-border shrink-0"
-                        />
-                      ) : (
-                        <span
-                          aria-hidden="true"
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-ink/8 font-mono text-xs font-semibold text-ink shrink-0"
-                        >
-                          {getInitials(item.name)}
-                        </span>
-                      )}
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-ink leading-tight truncate">
-                          {item.name}
-                        </p>
-                        <p className="mt-0.5 font-mono text-xs text-muted-foreground truncate">
-                          {item.role}
-                          {item.company ? ` · ${item.company}` : ""}
-                        </p>
-                      </div>
-                    </footer>
-                  </blockquote>
-                );
-              })}
-            </MobileSlider>
-          </div>
-        </section>
-      )}
+              <MobileSlider
+                label="Endorsements"
+                align="start"
+                desktopClassName={
+                  testimonials.length === 1
+                    ? "md:block max-w-2xl"
+                    : testimonials.length === 2
+                      ? "md:grid md:grid-cols-2 md:items-start md:gap-6"
+                      : "md:block md:columns-2 lg:columns-3 md:gap-6"
+                }
+                itemClassName={
+                  testimonials.length >= 3 ? "md:mb-6 md:break-inside-avoid" : ""
+                }
+              >
+                {testimonials.map((item) => (
+                  <TestimonialCard key={item.id} item={item} />
+                ))}
+              </MobileSlider>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* 8. Contact — Direct details + Accessible Firestore-backed Form */}
       <section id="contact" className="py-16 sm:py-20 px-4 sm:px-6">
