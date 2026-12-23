@@ -6,7 +6,7 @@ import {
   type LoaderFunctionArgs,
   type MetaFunction,
 } from "react-router";
-import { ExternalLink, FileCheck2, FolderGit2, Search } from "lucide-react";
+import { ArrowUpRight, ExternalLink, FolderGit2, Search } from "lucide-react";
 import { getPublishedProjects } from "~/lib/server/public-data";
 import { cachedRouteLoader, seedRouteCache } from "~/lib/client-route-cache";
 import { Breadcrumb } from "~/components/ui/breadcrumb";
@@ -91,6 +91,12 @@ export default function WorkPage() {
       <div className="max-w-6xl mx-auto space-y-10">
         <header className="space-y-3 border-b border-border pb-8">
           <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Case files" }]} />
+          <div className="inline-flex items-center gap-2.5 pt-1">
+            <span className="h-px w-6 bg-pass" aria-hidden="true" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-pass font-medium">
+              Selected Work
+            </span>
+          </div>
           <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-ink">
             Case files
           </h1>
@@ -182,23 +188,77 @@ export default function WorkPage() {
             )}
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="grid gap-6 md:grid-cols-2">
             {filtered.map((project, idx) => (
               <article
                 key={project.id}
-                className="rounded-lg border border-border bg-panel p-6 transition-colors hover:border-pass/50"
+                className="group relative flex flex-col overflow-hidden rounded-xl border border-border/80 bg-panel shadow-[0_1px_2px_rgba(20,32,43,0.04)] transition-all duration-200 hover:border-pass/45 hover:shadow-[0_10px_28px_-14px_rgba(20,32,43,0.14)]"
               >
-                <div className="grid gap-6 md:grid-cols-12 md:items-start">
-                  <div className="md:col-span-8 space-y-3">
-                    <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1 text-pass font-medium">
-                        <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        CF-{String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <span>/{project.slug}</span>
+                <div
+                  aria-hidden="true"
+                  className="h-[2px] w-full bg-gradient-to-r from-pass/75 via-pass/25 to-transparent"
+                />
+
+                {project.coverImageUrl && (
+                  <Link
+                    to={`/work/${project.slug}`}
+                    prefetch="intent"
+                    className="block overflow-hidden border-b border-border/70 bg-paper aspect-[16/9]"
+                  >
+                    <SmartImage
+                      src={project.coverImageUrl}
+                      alt={project.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                  </Link>
+                )}
+
+                <div className="flex flex-1 flex-col justify-between gap-6 p-6 sm:p-7">
+                  <div className="space-y-3.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 font-mono text-xs text-muted-foreground">
+                        <span className="text-pass font-semibold">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span aria-hidden="true" className="text-border">/</span>
+                        <span className="truncate max-w-[200px]">{project.slug}</span>
+                        {project.featured && (
+                          <span className="inline-flex items-center rounded-full bg-pass/8 px-2 py-0.5 text-[10px] font-medium text-pass">
+                            Featured
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {project.liveUrl && (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Open live artifact"
+                            aria-label={`Open live artifact for ${project.title}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        )}
+                        {project.repoUrl && (
+                          <a
+                            href={project.repoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="View repository"
+                            aria-label={`View repository for ${project.title}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
+                          >
+                            <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
                     </div>
 
-                    <h2 className="font-display text-2xl font-semibold text-ink">
+                    <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-ink leading-snug">
                       <Link
                         to={`/work/${project.slug}`}
                         prefetch="intent"
@@ -208,67 +268,34 @@ export default function WorkPage() {
                       </Link>
                     </h2>
 
-                    <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[65ch]">
+                    <p className="text-sm sm:text-[15px] text-muted-foreground leading-relaxed">
                       {project.shortDescription}
                     </p>
+                  </div>
 
-                    <div className="flex flex-wrap gap-1.5 pt-1">
+                  <div className="pt-4 border-t border-border/70 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap gap-1.5">
                       {project.technologies.map((tech) => (
                         <span
                           key={tech}
-                          className="rounded border border-border/80 bg-paper px-2.5 py-0.5 text-xs font-medium text-ink/80"
+                          className="rounded-full bg-paper border border-border/70 px-2.5 py-0.5 text-[11px] font-medium text-ink/75"
                         >
                           {tech}
                         </span>
                       ))}
                     </div>
-                  </div>
 
-                  <div className="md:col-span-4 flex flex-col justify-between gap-4 md:items-end">
-                    {project.coverImageUrl && (
-                      <Link
-                        to={`/work/${project.slug}`}
-                        className="block w-full overflow-hidden rounded-md border border-border aspect-video bg-paper"
-                      >
-                        <SmartImage
-                          src={project.coverImageUrl}
-                          alt={project.title}
-                          loading="lazy"
-                          className="h-full w-full object-cover"
-                        />
-                      </Link>
-                    )}
-                    <div className="flex flex-wrap gap-2.5">
-                      <Link
-                        to={`/work/${project.slug}`}
-                        prefetch="intent"
-                        className="inline-flex min-h-10 items-center rounded-md bg-ink px-4 py-2 text-xs font-semibold text-paper hover:bg-ink/90 transition-colors"
-                      >
-                        Read case file
-                      </Link>
-                      {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border px-3 py-2 text-xs font-medium text-ink hover:bg-muted transition-colors"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                          Artifact
-                        </a>
-                      )}
-                      {project.repoUrl && (
-                        <a
-                          href={project.repoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border px-3 py-2 text-xs font-medium text-ink hover:bg-muted transition-colors"
-                        >
-                          <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          Repository
-                        </a>
-                      )}
-                    </div>
+                    <Link
+                      to={`/work/${project.slug}`}
+                      prefetch="intent"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-pass hover:text-ink transition-colors ml-auto"
+                    >
+                      <span>Read case file</span>
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </Link>
                   </div>
                 </div>
               </article>

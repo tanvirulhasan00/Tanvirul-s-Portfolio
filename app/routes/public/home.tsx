@@ -10,8 +10,10 @@ import {
 } from "react-router";
 import { cachedRouteLoader, seedRouteCache } from "~/lib/client-route-cache";
 import {
+  ArrowUpRight,
   BadgeCheck,
   Check,
+  Clock,
   Copy,
   Download,
   ExternalLink,
@@ -20,7 +22,6 @@ import {
   MapPin,
   Mail,
   Phone,
-  FileCheck2,
   Star,
 } from "lucide-react";
 import {
@@ -563,50 +564,112 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 4. Projects — Case Files dossier rows */}
+      {/* 4. Projects — Refined Editorial Case Files */}
       {projects.length > 0 && (
-        <section id="projects" className="py-16 sm:py-20 px-4 sm:px-6 border-b border-border">
+        <section id="projects" className="py-18 sm:py-24 px-4 sm:px-6 border-b border-border">
           <div className="max-w-6xl mx-auto">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-              <div>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
+              <div className="space-y-2.5">
+                <div className="inline-flex items-center gap-2.5">
+                  <span className="h-px w-6 bg-pass" aria-hidden="true" />
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-pass font-medium">
+                    Selected Work
+                  </span>
+                </div>
+                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
                   Case files
                 </h2>
-                <p className="mt-1.5 text-sm sm:text-base text-muted-foreground max-w-[60ch]">
+                <p className="text-sm sm:text-base text-muted-foreground max-w-[56ch]">
                   Test documentation, verification suites, and engineering work you can inspect directly.
                 </p>
               </div>
               <Link
                 to="/work"
                 prefetch="intent"
-                className="text-sm font-medium text-pass hover:underline underline-offset-4"
+                className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full border border-border bg-panel px-4 py-2 text-xs font-semibold text-ink hover:border-pass/50 hover:text-pass transition-colors"
               >
-                View all case files
+                <span>View all case files</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="space-y-4">
+            <div
+              className={
+                projects.length === 1
+                  ? "max-w-3xl"
+                  : "grid gap-6 md:grid-cols-2"
+              }
+            >
               {projects.map((project, idx) => (
                 <article
                   key={project.id}
-                  className="rounded-lg border border-border bg-panel p-5 sm:p-6 transition-colors hover:border-pass/50"
+                  className="group relative flex flex-col overflow-hidden rounded-xl border border-border/80 bg-panel shadow-[0_1px_2px_rgba(20,32,43,0.04)] transition-all duration-200 hover:border-pass/45 hover:shadow-[0_10px_28px_-14px_rgba(20,32,43,0.14)]"
                 >
-                  <div className="grid gap-6 md:grid-cols-12 md:items-start">
-                    <div className="md:col-span-8 space-y-3">
-                      <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-muted-foreground">
-                        <span className="inline-flex items-center gap-1 text-pass font-medium">
-                          <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          CF-{String(idx + 1).padStart(2, "0")}
-                        </span>
-                        <span>/{project.slug}</span>
-                        {project.featured && (
-                          <span className="rounded bg-ink/8 px-2 py-0.5 text-[11px] text-ink">
-                            Featured
+                  <div
+                    aria-hidden="true"
+                    className="h-[2px] w-full bg-gradient-to-r from-pass/75 via-pass/25 to-transparent"
+                  />
+
+                  {project.coverImageUrl && (
+                    <Link
+                      to={`/work/${project.slug}`}
+                      prefetch="intent"
+                      className="block overflow-hidden border-b border-border/70 bg-paper aspect-[16/9]"
+                    >
+                      <SmartImage
+                        src={project.coverImageUrl}
+                        alt={project.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                      />
+                    </Link>
+                  )}
+
+                  <div className="flex flex-1 flex-col justify-between gap-6 p-6 sm:p-7">
+                    <div className="space-y-3.5">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 font-mono text-xs text-muted-foreground">
+                          <span className="text-pass font-semibold">
+                            {String(idx + 1).padStart(2, "0")}
                           </span>
-                        )}
+                          <span aria-hidden="true" className="text-border">/</span>
+                          <span className="truncate max-w-[200px]">{project.slug}</span>
+                          {project.featured && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-pass/8 px-2 py-0.5 text-[10px] font-medium text-pass">
+                              Featured
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {project.liveUrl && (
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Open live artifact"
+                              aria-label={`Open live artifact for ${project.title}`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
+                          )}
+                          {project.repoUrl && (
+                            <a
+                              href={project.repoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="View repository"
+                              aria-label={`View repository for ${project.title}`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
+                            >
+                              <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
+                          )}
+                        </div>
                       </div>
 
-                      <h3 className="font-display text-xl font-semibold text-ink">
+                      <h3 className="font-display text-xl sm:text-[1.35rem] font-semibold tracking-tight text-ink leading-snug">
                         <Link
                           to={`/work/${project.slug}`}
                           prefetch="intent"
@@ -616,69 +679,43 @@ export default function HomePage() {
                         </Link>
                       </h3>
 
-                      <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[65ch]">
+                      <p className="text-sm sm:text-[15px] text-muted-foreground leading-relaxed line-clamp-3">
                         {project.shortDescription}
                       </p>
+                    </div>
 
-                      {project.technologies.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {project.technologies.map((tech) => (
+                    <div className="pt-4 border-t border-border/70 flex flex-wrap items-center justify-between gap-3">
+                      {project.technologies.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {project.technologies.slice(0, 4).map((tech) => (
                             <span
                               key={tech}
-                              className="rounded bg-paper border border-border/80 px-2.5 py-0.5 text-xs font-medium text-ink/80"
+                              className="rounded-full bg-paper border border-border/70 px-2.5 py-0.5 text-[11px] font-medium text-ink/75"
                             >
                               {tech}
                             </span>
                           ))}
+                          {project.technologies.length > 4 && (
+                            <span className="rounded-full bg-paper border border-border/70 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                              +{project.technologies.length - 4}
+                            </span>
+                          )}
                         </div>
+                      ) : (
+                        <span />
                       )}
-                    </div>
 
-                    <div className="md:col-span-4 flex flex-col justify-between gap-4 md:items-end">
-                      {project.coverImageUrl && (
-                        <Link
-                          to={`/work/${project.slug}`}
-                          className="block w-full overflow-hidden rounded-md border border-border bg-paper aspect-video"
-                        >
-                          <SmartImage
-                            src={project.coverImageUrl}
-                            alt={project.title}
-                            loading="lazy"
-                            className="h-full w-full object-cover"
-                          />
-                        </Link>
-                      )}
-                      <div className="flex flex-wrap items-center gap-3 text-sm">
-                        <Link
-                          to={`/work/${project.slug}`}
-                          prefetch="intent"
-                          className="inline-flex min-h-10 items-center rounded-md bg-ink px-4 py-2 text-xs font-semibold text-paper hover:bg-ink/90 transition-colors"
-                        >
-                          Read case file
-                        </Link>
-                        {project.liveUrl && (
-                          <a
-                            href={project.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border px-3 py-2 text-xs font-medium text-ink hover:bg-muted transition-colors"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                            Artifact
-                          </a>
-                        )}
-                        {project.repoUrl && (
-                          <a
-                            href={project.repoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border px-3 py-2 text-xs font-medium text-ink hover:bg-muted transition-colors"
-                          >
-                            <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            Repository
-                          </a>
-                        )}
-                      </div>
+                      <Link
+                        to={`/work/${project.slug}`}
+                        prefetch="intent"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-pass hover:text-ink transition-colors ml-auto"
+                      >
+                        <span>Read case file</span>
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
+                      </Link>
                     </div>
                   </div>
                 </article>
@@ -688,69 +725,132 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 5. Blog — Latest Field Notes */}
+      {/* 5. Blog — Refined Editorial Writing & Field Notes */}
       {blogPosts.length > 0 && (
-        <section id="blog" className="py-16 sm:py-20 px-4 sm:px-6 bg-panel border-b border-border">
+        <section id="blog" className="py-18 sm:py-24 px-4 sm:px-6 bg-panel border-b border-border">
           <div className="max-w-6xl mx-auto">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-              <div>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
+              <div className="space-y-2.5">
+                <div className="inline-flex items-center gap-2.5">
+                  <span className="h-px w-6 bg-pass" aria-hidden="true" />
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-pass font-medium">
+                    Editorial & Notes
+                  </span>
+                </div>
+                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
                   Writing & field notes
                 </h2>
-                <p className="mt-1.5 text-sm sm:text-base text-muted-foreground max-w-[60ch]">
+                <p className="text-sm sm:text-base text-muted-foreground max-w-[56ch]">
                   Practical notes on test design, regression strategies, and software quality.
                 </p>
               </div>
               <Link
                 to="/blog"
                 prefetch="intent"
-                className="text-sm font-medium text-pass hover:underline underline-offset-4"
+                className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full border border-border bg-paper/60 px-4 py-2 text-xs font-semibold text-ink hover:border-pass/50 hover:text-pass transition-colors"
               >
-                All articles
+                <span>All articles</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="divide-y divide-border border-y border-border">
-              {blogPosts.map((post) => (
-                <article key={post.id} className="py-6 grid gap-3 md:grid-cols-12 md:items-baseline">
-                  <div className="md:col-span-3 font-mono text-xs text-muted-foreground flex items-center gap-3 md:block md:space-y-1">
-                    <time dateTime={new Date(post.publishedAt).toISOString()}>
-                      {new Date(post.publishedAt).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                      })}
-                    </time>
-                    <p className="text-muted-foreground/80">{post.readTime} min read</p>
-                  </div>
-                  <div className="md:col-span-9 space-y-2">
-                    <h3 className="font-display text-xl font-semibold text-ink">
+            <div
+              className={
+                blogPosts.length === 1
+                  ? "max-w-3xl"
+                  : blogPosts.length === 2
+                  ? "grid gap-6 md:grid-cols-2"
+                  : "grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+              }
+            >
+              {blogPosts.map((post) => {
+                const authorLabel = post.authorName?.trim() || profile.name;
+                return (
+                  <article
+                    key={post.id}
+                    className="group relative flex flex-col overflow-hidden rounded-xl border border-border/80 bg-paper/40 transition-all duration-200 hover:bg-panel hover:border-pass/45 hover:shadow-[0_10px_28px_-14px_rgba(20,32,43,0.12)]"
+                  >
+                    {post.coverImageUrl ? (
                       <Link
                         to={`/blog/${post.slug}`}
                         prefetch="intent"
-                        className="hover:text-pass transition-colors"
+                        className="block overflow-hidden border-b border-border/70 bg-paper aspect-[16/10]"
                       >
-                        {post.title}
+                        <SmartImage
+                          src={post.coverImageUrl}
+                          alt={post.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
                       </Link>
-                    </h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed max-w-[68ch]">
-                      {post.excerpt}
-                    </p>
-                    {post.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {post.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded bg-paper border border-border/70 px-2 py-0.5 text-xs text-muted-foreground"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="h-[2px] w-full bg-gradient-to-r from-pass/75 via-pass/25 to-transparent"
+                      />
                     )}
-                  </div>
-                </article>
-              ))}
+
+                    <div className="flex flex-1 flex-col justify-between gap-5 p-6 sm:p-7">
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          {post.tags[0] ? (
+                            <span className="rounded-full bg-pass/8 px-2.5 py-0.5 font-mono text-[11px] font-medium text-pass">
+                              {post.tags[0]}
+                            </span>
+                          ) : (
+                            <span className="font-mono text-[11px] text-pass">Field Note</span>
+                          )}
+                          <div className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+                            <time dateTime={new Date(post.publishedAt).toISOString()}>
+                              {new Date(post.publishedAt).toLocaleDateString("en-US", {
+                                year: "numeric",
+                                month: "short",
+                                day: "numeric",
+                              })}
+                            </time>
+                            <span aria-hidden="true">·</span>
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="h-3 w-3" aria-hidden="true" />
+                              {post.readTime}m
+                            </span>
+                          </div>
+                        </div>
+
+                        <h3 className="font-display text-xl font-semibold tracking-tight text-ink leading-snug">
+                          <Link
+                            to={`/blog/${post.slug}`}
+                            prefetch="intent"
+                            className="hover:text-pass transition-colors"
+                          >
+                            {post.title}
+                          </Link>
+                        </h3>
+
+                        <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">
+                          {post.excerpt}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-border/70 flex items-center justify-between gap-3">
+                        <span className="text-xs font-medium text-ink/70 truncate">
+                          {authorLabel}
+                        </span>
+                        <Link
+                          to={`/blog/${post.slug}`}
+                          prefetch="intent"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-pass hover:text-ink transition-colors shrink-0"
+                        >
+                          <span>Read article</span>
+                          <ArrowUpRight
+                            className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>

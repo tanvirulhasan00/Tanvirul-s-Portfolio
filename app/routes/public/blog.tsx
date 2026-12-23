@@ -6,7 +6,7 @@ import {
   type LoaderFunctionArgs,
   type MetaFunction,
 } from "react-router";
-import { Search } from "lucide-react";
+import { ArrowUpRight, Clock, Search } from "lucide-react";
 import { getPublishedBlogPosts } from "~/lib/server/public-data";
 import { cachedRouteLoader, seedRouteCache } from "~/lib/client-route-cache";
 import { Breadcrumb } from "~/components/ui/breadcrumb";
@@ -108,6 +108,12 @@ export default function BlogPage() {
       <div className="max-w-5xl mx-auto space-y-10">
         <header className="space-y-3 border-b border-border pb-8">
           <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Writing" }]} />
+          <div className="inline-flex items-center gap-2.5 pt-1">
+            <span className="h-px w-6 bg-pass" aria-hidden="true" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-pass font-medium">
+              Editorial & Notes
+            </span>
+          </div>
           <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-ink">
             Writing & field notes
           </h1>
@@ -211,68 +217,108 @@ export default function BlogPage() {
             )}
           </div>
         ) : (
-          <div className="divide-y divide-border rounded-lg border border-border bg-panel">
-            {filtered.map((post) => (
-              <article key={post.id} className="p-6 sm:p-8">
-                <div className="flex flex-col md:flex-row gap-6">
-                  {post.coverImageUrl && (
+          <div className="grid gap-6 md:grid-cols-2">
+            {filtered.map((post) => {
+              const authorLabel = post.authorName?.trim() || profile.name;
+              return (
+                <article
+                  key={post.id}
+                  className="group relative flex flex-col overflow-hidden rounded-xl border border-border/80 bg-panel shadow-[0_1px_2px_rgba(20,32,43,0.04)] transition-all duration-200 hover:border-pass/45 hover:shadow-[0_10px_28px_-14px_rgba(20,32,43,0.14)]"
+                >
+                  {post.coverImageUrl ? (
                     <Link
                       to={`/blog/${post.slug}`}
-                      className="md:w-64 shrink-0 overflow-hidden rounded-md border border-border bg-paper"
+                      prefetch="intent"
+                      className="block overflow-hidden border-b border-border/70 bg-paper aspect-[16/10]"
                     >
                       <SmartImage
                         src={post.coverImageUrl}
                         alt={post.title}
                         loading="lazy"
-                        className="w-full h-44 md:h-full object-cover"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     </Link>
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="h-[2px] w-full bg-gradient-to-r from-pass/75 via-pass/25 to-transparent"
+                    />
                   )}
-                  <div className="flex-1 min-w-0 space-y-2.5">
-                    <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-muted-foreground">
-                      <time dateTime={new Date(post.publishedAt).toISOString()}>
-                        {new Date(post.publishedAt).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
-                      </time>
-                      <span>{post.readTime} min read</span>
-                      {post.authorName?.trim() && (
-                        <span>By {post.authorName.trim()}</span>
+
+                  <div className="flex flex-1 flex-col justify-between gap-5 p-6 sm:p-7">
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        {post.tags[0] ? (
+                          <span className="rounded-full bg-pass/8 px-2.5 py-0.5 font-mono text-[11px] font-medium text-pass">
+                            {post.tags[0]}
+                          </span>
+                        ) : (
+                          <span className="font-mono text-[11px] text-pass">Field Note</span>
+                        )}
+                        <div className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+                          <time dateTime={new Date(post.publishedAt).toISOString()}>
+                            {new Date(post.publishedAt).toLocaleDateString("en-US", {
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                            })}
+                          </time>
+                          <span aria-hidden="true">·</span>
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3 w-3" aria-hidden="true" />
+                            {post.readTime} min read
+                          </span>
+                        </div>
+                      </div>
+
+                      <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-ink leading-snug">
+                        <Link
+                          to={`/blog/${post.slug}`}
+                          prefetch="intent"
+                          className="hover:text-pass transition-colors"
+                        >
+                          {post.title}
+                        </Link>
+                      </h2>
+
+                      <p className="text-sm sm:text-[15px] text-muted-foreground leading-relaxed line-clamp-3">
+                        {post.excerpt}
+                      </p>
+
+                      {post.tags.length > 1 && (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {post.tags.slice(1).map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-full bg-paper border border-border/70 px-2.5 py-0.5 text-[11px] text-muted-foreground"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
                       )}
                     </div>
 
-                    <h2 className="font-display text-2xl font-bold text-ink leading-snug">
+                    <div className="pt-4 border-t border-border/70 flex items-center justify-between gap-3">
+                      <span className="text-xs font-medium text-ink/70 truncate">
+                        By {authorLabel}
+                      </span>
                       <Link
                         to={`/blog/${post.slug}`}
                         prefetch="intent"
-                        className="hover:text-pass transition-colors"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-pass hover:text-ink transition-colors shrink-0"
                       >
-                        {post.title}
+                        <span>Read article</span>
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
                       </Link>
-                    </h2>
-
-                    <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[66ch]">
-                      {post.excerpt}
-                    </p>
-
-                    {post.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {post.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded border border-border/80 bg-paper px-2 py-0.5 text-xs text-muted-foreground"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </div>
