@@ -117,6 +117,18 @@ function serializeDoc<T extends { id: string }>(snap: DocumentSnapshot | undefin
   } as unknown as T;
 }
 
+function sortNewestFirst<T extends { createdAt?: number; updatedAt?: number; order?: number }>(
+  docs: readonly T[]
+): T[] {
+  return [...docs].sort((a, b) => {
+    const createdDiff = (b.createdAt ?? 0) - (a.createdAt ?? 0);
+    if (createdDiff !== 0) return createdDiff;
+    const updatedDiff = (b.updatedAt ?? 0) - (a.updatedAt ?? 0);
+    if (updatedDiff !== 0) return updatedDiff;
+    return (b.order ?? 0) - (a.order ?? 0);
+  });
+}
+
 function sortPublished<T extends { order?: number; createdAt?: number }>(docs: T[]): T[] {
   return docs.sort((a, b) => {
     const orderDiff = (a.order ?? 0) - (b.order ?? 0);
@@ -250,14 +262,15 @@ export async function getHomePageData(): Promise<HomePageData> {
       ]);
 
       if (!profile || !profile.isPublished) {
+        const fallbackProjectsSorted = sortNewestFirst(FALLBACK_PROJECTS);
         return {
           profile: FALLBACK_PROFILE,
           siteSettings: FALLBACK_SITE_SETTINGS,
           skillsByGroup: FALLBACK_SKILLS_BY_GROUP,
           experiences: FALLBACK_EXPERIENCES,
           educations: FALLBACK_EDUCATIONS,
-          projects: FALLBACK_PROJECTS.slice(0, 6),
-          allProjects: FALLBACK_PROJECTS,
+          projects: fallbackProjectsSorted.slice(0, 8),
+          allProjects: fallbackProjectsSorted,
           blogPosts: FALLBACK_BLOG_POSTS.slice(0, 3),
           allBlogPosts: FALLBACK_BLOG_POSTS,
           testimonials: FALLBACK_TESTIMONIALS,
@@ -268,6 +281,8 @@ export async function getHomePageData(): Promise<HomePageData> {
 
       const resolvedSite =
         siteSettings && siteSettings.isPublished ? siteSettings : FALLBACK_SITE_SETTINGS;
+
+      const sortedProjects = sortNewestFirst(allProjects);
 
       const skillsByGroup = skillGroups.map((group) => ({
         ...group,
@@ -282,7 +297,8 @@ export async function getHomePageData(): Promise<HomePageData> {
         dataSource: "firestore" as const,
       });
       setServerCache("public:projects", {
-        projects: allProjects.length > 0 ? allProjects : FALLBACK_PROJECTS,
+        projects:
+          sortedProjects.length > 0 ? sortedProjects : sortNewestFirst(FALLBACK_PROJECTS),
         siteSettings: resolvedSite,
       });
       setServerCache("public:blog", {
@@ -291,7 +307,7 @@ export async function getHomePageData(): Promise<HomePageData> {
         profile,
         socials,
       });
-      for (const project of allProjects) {
+      for (const project of sortedProjects) {
         setServerCache(`public:project:${project.slug}`, {
           project,
           siteSettings: resolvedSite,
@@ -312,8 +328,8 @@ export async function getHomePageData(): Promise<HomePageData> {
         skillsByGroup,
         experiences,
         educations,
-        projects: allProjects.slice(0, 6),
-        allProjects,
+        projects: sortedProjects.slice(0, 8),
+        allProjects: sortedProjects,
         blogPosts: allBlogPosts.slice(0, 3),
         allBlogPosts,
         testimonials,
@@ -325,14 +341,15 @@ export async function getHomePageData(): Promise<HomePageData> {
         "Falling back to local seed data for home page:",
         error instanceof Error ? error.message : error
       );
+      const fallbackProjectsSorted = sortNewestFirst(FALLBACK_PROJECTS);
       return {
         profile: FALLBACK_PROFILE,
         siteSettings: FALLBACK_SITE_SETTINGS,
         skillsByGroup: FALLBACK_SKILLS_BY_GROUP,
         experiences: FALLBACK_EXPERIENCES,
         educations: FALLBACK_EDUCATIONS,
-        projects: FALLBACK_PROJECTS.slice(0, 6),
-        allProjects: FALLBACK_PROJECTS,
+        projects: fallbackProjectsSorted.slice(0, 8),
+        allProjects: fallbackProjectsSorted,
         blogPosts: FALLBACK_BLOG_POSTS.slice(0, 3),
         allBlogPosts: FALLBACK_BLOG_POSTS,
         testimonials: FALLBACK_TESTIMONIALS,
@@ -354,7 +371,7 @@ export async function getPublishedProjects(): Promise<{
         getDocLive<SiteSettings>("site", "main"),
       ]);
       const resolvedSite = siteSettings ?? FALLBACK_SITE_SETTINGS;
-      const list = projects.length > 0 ? projects : FALLBACK_PROJECTS;
+      const list = sortNewestFirst(projects.length > 0 ? projects : FALLBACK_PROJECTS);
       for (const project of list) {
         setServerCache(`public:project:${project.slug}`, {
           project,
@@ -366,7 +383,10 @@ export async function getPublishedProjects(): Promise<{
         siteSettings: resolvedSite,
       };
     } catch {
-      return { projects: FALLBACK_PROJECTS, siteSettings: FALLBACK_SITE_SETTINGS };
+      return {
+        projects: sortNewestFirst(FALLBACK_PROJECTS),
+        siteSettings: FALLBACK_SITE_SETTINGS,
+      };
     }
   });
 }

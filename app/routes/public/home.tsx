@@ -17,6 +17,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  FileCheck2,
   FolderGit2,
   GraduationCap,
   MapPin,
@@ -31,23 +32,44 @@ import {
 } from "~/lib/server/public-data";
 import { messageSchema } from "~/lib/schemas";
 import { HeroTestRun, type SuiteCheck } from "~/components/public/HeroTestRun";
-import { ContactForm, type ContactActionResult } from "~/components/public/ContactForm";
+import {
+  ContactForm,
+  type ContactActionResult,
+} from "~/components/public/ContactForm";
 import { SocialIcon } from "~/components/public/SocialIcon";
 import { JsonLd } from "~/components/seo/JsonLd";
 import { SmartImage } from "~/components/ui/smart-image";
 import { buildHomeJsonLd, buildSeoMeta, resolveSiteUrl } from "~/lib/seo";
 import type { Skill } from "~/types";
 
+function pickRandomBlogPosts<T>(posts: readonly T[], count = 3): T[] {
+  const copy = [...posts];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, count);
+}
+
 export async function loader({ request }: LoaderFunctionArgs) {
   const homeData = await getHomePageData();
+  const sourcePosts = homeData.allBlogPosts ?? homeData.blogPosts;
   return {
     ...homeData,
+    blogPosts: pickRandomBlogPosts(sourcePosts, 3),
     siteUrl: resolveSiteUrl(request),
   };
 }
 
 export async function clientLoader({ serverLoader }: ClientLoaderFunctionArgs) {
-  return cachedRouteLoader("route:home", () => serverLoader<typeof loader>());
+  const homeData = await cachedRouteLoader("route:home", () =>
+    serverLoader<typeof loader>(),
+  );
+  const sourcePosts = homeData.allBlogPosts ?? homeData.blogPosts;
+  return {
+    ...homeData,
+    blogPosts: pickRandomBlogPosts(sourcePosts, 3),
+  };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -84,7 +106,7 @@ export async function action({ request }: ActionFunctionArgs) {
         fieldErrors,
         message: "Please fix the highlighted fields and try again.",
       },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -102,7 +124,7 @@ export async function action({ request }: ActionFunctionArgs) {
         message:
           "Message delivery is temporarily unavailable. Please use the direct email link on the left.",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -120,11 +142,12 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
     profile?.summary ||
     "Tanvirul Hasan — Software Quality Assurance (SQA) Engineer specializing in manual & automated testing, Selenium, Postman API testing, and full-stack web engineering.";
 
-  const dynamicSkillKeywords = (loaderData?.skillsByGroup || []).flatMap((g) => [
-    g.name,
-    ...g.skills.map((s) => s.name),
-  ]);
-  const dynamicProjectKeywords = (loaderData?.projects || []).flatMap((p) => p.technologies);
+  const dynamicSkillKeywords = (loaderData?.skillsByGroup || []).flatMap(
+    (g) => [g.name, ...g.skills.map((s) => s.name)],
+  );
+  const dynamicProjectKeywords = (loaderData?.projects || []).flatMap(
+    (p) => p.technologies,
+  );
 
   return buildSeoMeta({
     title,
@@ -170,7 +193,20 @@ function formatPeriod(start: string, end?: string, current?: boolean): string {
   const formatPart = (val: string) => {
     const match = val.match(/^(\d{4})-(\d{2})/);
     if (!match) return val;
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ];
     const mIdx = Number(match[2]) - 1;
     return months[mIdx] ? `${months[mIdx]} ${match[1]}` : val;
   };
@@ -214,7 +250,11 @@ export default function HomePage() {
       siteUrl,
     });
     for (const p of allProjects ?? projects) {
-      seedRouteCache(`route:work:${p.slug}`, { project: p, siteSettings, siteUrl });
+      seedRouteCache(`route:work:${p.slug}`, {
+        project: p,
+        siteSettings,
+        siteUrl,
+      });
     }
     for (const post of allBlogPosts ?? blogPosts) {
       seedRouteCache(`route:blog:${post.slug}`, {
@@ -225,9 +265,22 @@ export default function HomePage() {
         siteUrl,
       });
     }
-  }, [homeData, allProjects, projects, allBlogPosts, blogPosts, siteSettings, profile, socials, siteUrl]);
+  }, [
+    homeData,
+    allProjects,
+    projects,
+    allBlogPosts,
+    blogPosts,
+    siteSettings,
+    profile,
+    socials,
+    siteUrl,
+  ]);
 
-  const totalSkills = skillsByGroup.reduce((acc, g) => acc + g.skills.length, 0);
+  const totalSkills = skillsByGroup.reduce(
+    (acc, g) => acc + g.skills.length,
+    0,
+  );
   const currentRole = experiences.find((e) => e.current) || experiences[0];
   const availability = profile.availability ?? "available";
 
@@ -266,7 +319,10 @@ export default function HomePage() {
       id: "contact",
       target: "#contact",
       label: "contact.channel",
-      detail: availability === "available" ? "Open for QA & engineering roles" : "Direct inbox active",
+      detail:
+        availability === "available"
+          ? "Open for QA & engineering roles"
+          : "Direct inbox active",
       durationMs: 14,
     },
   ];
@@ -314,11 +370,16 @@ export default function HomePage() {
                     }`}
                     aria-hidden="true"
                   />
-                  {availability === "available" ? "Available for QA & engineering roles" : "Currently engaged"}
+                  {availability === "available"
+                    ? "Available for QA & engineering roles"
+                    : "Currently engaged"}
                 </span>
                 {profile.location && (
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <MapPin
+                      className="h-3.5 w-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
                     <span>{profile.location}</span>
                   </span>
                 )}
@@ -408,7 +469,10 @@ export default function HomePage() {
 
       {/* 2. Skills — Coverage Matrix (tabular ledger, not pastel pill clouds) */}
       {skillsByGroup.length > 0 && (
-        <section id="skills" className="py-16 sm:py-20 px-4 sm:px-6 border-b border-border">
+        <section
+          id="skills"
+          className="py-16 sm:py-20 px-4 sm:px-6 border-b border-border"
+        >
           <div className="max-w-6xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
               <div>
@@ -416,7 +480,8 @@ export default function HomePage() {
                   Coverage matrix
                 </h2>
                 <p className="mt-1.5 text-sm sm:text-base text-muted-foreground max-w-[60ch]">
-                  Core QA disciplines, automation tooling, and full-stack technologies used in day-to-day verification and delivery.
+                  Core QA disciplines, automation tooling, and full-stack
+                  technologies used in day-to-day verification and delivery.
                 </p>
               </div>
               <p className="font-mono text-xs text-muted-foreground">
@@ -482,18 +547,25 @@ export default function HomePage() {
 
       {/* 3. Experience — Signal-red timeline ledger (evolved from CV) */}
       {experiences.length > 0 && (
-        <section id="experience" className="py-16 sm:py-20 px-4 sm:px-6 bg-panel border-b border-border">
+        <section
+          id="experience"
+          className="py-16 sm:py-20 px-4 sm:px-6 bg-panel border-b border-border"
+        >
           <div className="max-w-6xl mx-auto">
             <div className="mb-10">
               <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink">
                 Executed work
               </h2>
               <p className="mt-1.5 text-sm sm:text-base text-muted-foreground max-w-[60ch]">
-                Production roles shipping and validating software with engineering teams.
+                Production roles shipping and validating software with
+                engineering teams.
               </p>
             </div>
 
-            <ol className="relative border-l-2 border-signal pl-6 sm:pl-8 space-y-10" role="list">
+            <ol
+              className="relative border-l-2 border-signal pl-6 sm:pl-8 space-y-10"
+              role="list"
+            >
               {experiences.map((exp) => (
                 <li key={exp.id} className="relative">
                   <span
@@ -505,9 +577,13 @@ export default function HomePage() {
                       <p className="font-mono text-xs font-medium text-ink">
                         {formatPeriod(exp.startDate, exp.endDate, exp.current)}
                       </p>
-                      <p className="text-sm font-semibold text-pass">{exp.company}</p>
+                      <p className="text-sm font-semibold text-pass">
+                        {exp.company}
+                      </p>
                       {exp.location && (
-                        <p className="text-xs text-muted-foreground">{exp.location}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {exp.location}
+                        </p>
                       )}
                     </div>
 
@@ -530,7 +606,10 @@ export default function HomePage() {
                       )}
 
                       {exp.highlights && exp.highlights.length > 0 && (
-                        <ul className="space-y-2 text-sm text-ink/85" role="list">
+                        <ul
+                          className="space-y-2 text-sm text-ink/85"
+                          role="list"
+                        >
                           {exp.highlights.map((highlight, idx) => (
                             <li key={idx} className="flex items-start gap-2.5">
                               <span
@@ -564,84 +643,131 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 4. Projects — Refined Editorial Case Files */}
+      {/* 4. Projects — Refined Editorial Case Files (mirrors Education section, max 8, newest first) */}
       {projects.length > 0 && (
-        <section id="projects" className="py-18 sm:py-24 px-4 sm:px-6 border-b border-border">
+        <section
+          id="projects"
+          className="py-18 sm:py-24 px-4 sm:px-6 border-b border-border"
+        >
           <div className="max-w-6xl mx-auto">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
-              <div className="space-y-2.5">
-                <div className="inline-flex items-center gap-2.5">
-                  <span className="h-px w-6 bg-pass" aria-hidden="true" />
-                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-pass font-medium">
-                    Selected Work
-                  </span>
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+              {/* Left sticky editorial header rail */}
+              <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+                <div className="space-y-3">
+                  <div className="inline-flex items-center gap-2.5">
+                    <span className="h-px w-6 bg-pass" aria-hidden="true" />
+                    <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-pass font-medium">
+                      Selected Work
+                    </span>
+                  </div>
+                  <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+                    Case files
+                  </h2>
+                  <p className="text-sm sm:text-[15px] text-muted-foreground leading-relaxed max-w-[34ch]">
+                    Test documentation, verification suites, and engineering
+                    work you can inspect directly.
+                  </p>
                 </div>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-                  Case files
-                </h2>
-                <p className="text-sm sm:text-base text-muted-foreground max-w-[56ch]">
-                  Test documentation, verification suites, and engineering work you can inspect directly.
-                </p>
-              </div>
-              <Link
-                to="/work"
-                prefetch="intent"
-                className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full border border-border bg-panel px-4 py-2 text-xs font-semibold text-ink hover:border-pass/50 hover:text-pass transition-colors"
-              >
-                <span>View all case files</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
 
-            <div
-              className={
-                projects.length === 1
-                  ? "max-w-3xl"
-                  : "grid gap-6 md:grid-cols-2"
-              }
-            >
-              {projects.map((project, idx) => (
-                <article
-                  key={project.id}
-                  className="group relative flex flex-col overflow-hidden rounded-xl border border-border/80 bg-panel shadow-[0_1px_2px_rgba(20,32,43,0.04)] transition-all duration-200 hover:border-pass/45 hover:shadow-[0_10px_28px_-14px_rgba(20,32,43,0.14)]"
-                >
-                  <div
-                    aria-hidden="true"
-                    className="h-[2px] w-full bg-gradient-to-r from-pass/75 via-pass/25 to-transparent"
-                  />
-
-                  {project.coverImageUrl && (
-                    <Link
-                      to={`/work/${project.slug}`}
-                      prefetch="intent"
-                      className="block overflow-hidden border-b border-border/70 bg-paper aspect-[16/9]"
-                    >
-                      <SmartImage
-                        src={project.coverImageUrl}
-                        alt={project.title}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                      />
-                    </Link>
+                <div className="pt-1 flex flex-wrap items-center gap-3">
+                  <Link
+                    to="/work"
+                    prefetch="intent"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-panel px-4 py-2 text-xs font-semibold text-ink hover:border-pass/50 hover:text-pass transition-colors"
+                  >
+                    <span>View all case files</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  {allProjects && allProjects.length > projects.length && (
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      Showing {projects.length} newest of {allProjects.length}
+                    </span>
                   )}
+                </div>
+              </div>
 
-                  <div className="flex flex-1 flex-col justify-between gap-6 p-6 sm:p-7">
-                    <div className="space-y-3.5">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5 font-mono text-xs text-muted-foreground">
-                          <span className="text-pass font-semibold">
-                            {String(idx + 1).padStart(2, "0")}
+              {/* Right wide, low-height single-row cards (newest at top, max 8) */}
+              <div className="lg:col-span-8 space-y-4">
+                {projects.slice(0, 8).map((project, idx) => (
+                  <article
+                    key={project.id}
+                    className="group relative overflow-hidden rounded-xl border border-border/80 bg-panel shadow-[0_1px_2px_rgba(20,32,43,0.04)] transition-all duration-200 hover:border-pass/45 hover:shadow-[0_10px_26px_-12px_rgba(20,32,43,0.14)]"
+                  >
+                    {/* Delicate left emerald hairline */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-y-0 left-0 w-[3.5px] bg-gradient-to-b from-pass/80 via-pass/35 to-transparent"
+                    />
+
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 px-6 py-5 sm:px-7 sm:py-6">
+                      {/* Left: thumbnail/medallion + title + description */}
+                      <div className="flex items-center gap-4 sm:gap-5 min-w-0 flex-1">
+                        {project.coverImageUrl ? (
+                          <Link
+                            to={`/work/${project.slug}`}
+                            prefetch="intent"
+                            className="block h-20 w-32 shrink-0 overflow-hidden rounded-lg border border-border/80 bg-paper"
+                          >
+                            <SmartImage
+                              src={project.coverImageUrl}
+                              alt={project.title}
+                              loading="lazy"
+                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            />
+                          </Link>
+                        ) : (
+                          <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pass/8 text-pass ring-1 ring-pass/15">
+                            <FileCheck2 className="h-5 w-5" aria-hidden="true" />
                           </span>
-                          <span aria-hidden="true" className="text-border">/</span>
-                          <span className="truncate max-w-[200px]">{project.slug}</span>
-                          {project.featured && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-pass/8 px-2 py-0.5 text-[10px] font-medium text-pass">
-                              Featured
-                            </span>
-                          )}
-                        </div>
+                        )}
 
-                        <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="font-mono text-xs font-semibold text-pass shrink-0">
+                              {String(idx + 1).padStart(2, "0")}
+                            </span>
+                            <h3 className="font-display text-lg sm:text-xl font-semibold tracking-tight text-ink truncate">
+                              <Link
+                                to={`/work/${project.slug}`}
+                                prefetch="intent"
+                                className="hover:text-pass transition-colors"
+                              >
+                                {project.title}
+                              </Link>
+                            </h3>
+                            {project.featured && (
+                              <span className="hidden sm:inline-flex shrink-0 items-center rounded-full bg-pass/10 px-2.5 py-0.5 text-[11px] font-medium text-pass">
+                                Featured
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1.5 text-sm sm:text-[15px] text-muted-foreground leading-relaxed line-clamp-2">
+                            {project.shortDescription}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Right: compact tech tags + icon links + inspect */}
+                      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-16 sm:pl-0">
+                        {project.technologies.length > 0 && (
+                          <div className="hidden md:flex items-center gap-1.5">
+                            {project.technologies.slice(0, 2).map((tech) => (
+                              <span
+                                key={tech}
+                                className="rounded-full bg-paper border border-border/70 px-3 py-1 text-xs font-medium text-ink/75 max-w-[120px] truncate"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                            {project.technologies.length > 2 && (
+                              <span className="rounded-full bg-paper border border-border/70 px-2 py-1 font-mono text-xs text-muted-foreground">
+                                +{project.technologies.length - 2}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        <div className="flex items-center gap-2">
                           {project.liveUrl && (
                             <a
                               href={project.liveUrl}
@@ -649,9 +775,9 @@ export default function HomePage() {
                               rel="noopener noreferrer"
                               title="Open live artifact"
                               aria-label={`Open live artifact for ${project.title}`}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
                             >
-                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                              <ExternalLink className="h-4 w-4" aria-hidden="true" />
                             </a>
                           )}
                           {project.repoUrl && (
@@ -661,65 +787,28 @@ export default function HomePage() {
                               rel="noopener noreferrer"
                               title="View repository"
                               aria-label={`View repository for ${project.title}`}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
                             >
-                              <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              <FolderGit2 className="h-4 w-4" aria-hidden="true" />
                             </a>
                           )}
+                          <Link
+                            to={`/work/${project.slug}`}
+                            prefetch="intent"
+                            className="inline-flex items-center gap-1 pl-1.5 text-sm font-semibold text-pass hover:text-ink transition-colors"
+                          >
+                            <span>Inspect</span>
+                            <ArrowUpRight
+                              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                              aria-hidden="true"
+                            />
+                          </Link>
                         </div>
                       </div>
-
-                      <h3 className="font-display text-xl sm:text-[1.35rem] font-semibold tracking-tight text-ink leading-snug">
-                        <Link
-                          to={`/work/${project.slug}`}
-                          prefetch="intent"
-                          className="hover:text-pass transition-colors"
-                        >
-                          {project.title}
-                        </Link>
-                      </h3>
-
-                      <p className="text-sm sm:text-[15px] text-muted-foreground leading-relaxed line-clamp-3">
-                        {project.shortDescription}
-                      </p>
                     </div>
-
-                    <div className="pt-4 border-t border-border/70 flex flex-wrap items-center justify-between gap-3">
-                      {project.technologies.length > 0 ? (
-                        <div className="flex flex-wrap gap-1.5">
-                          {project.technologies.slice(0, 4).map((tech) => (
-                            <span
-                              key={tech}
-                              className="rounded-full bg-paper border border-border/70 px-2.5 py-0.5 text-[11px] font-medium text-ink/75"
-                            >
-                              {tech}
-                            </span>
-                          ))}
-                          {project.technologies.length > 4 && (
-                            <span className="rounded-full bg-paper border border-border/70 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
-                              +{project.technologies.length - 4}
-                            </span>
-                          )}
-                        </div>
-                      ) : (
-                        <span />
-                      )}
-
-                      <Link
-                        to={`/work/${project.slug}`}
-                        prefetch="intent"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-pass hover:text-ink transition-colors ml-auto"
-                      >
-                        <span>Read case file</span>
-                        <ArrowUpRight
-                          className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -727,7 +816,10 @@ export default function HomePage() {
 
       {/* 5. Blog — Refined Editorial Writing & Field Notes */}
       {blogPosts.length > 0 && (
-        <section id="blog" className="py-18 sm:py-24 px-4 sm:px-6 bg-panel border-b border-border">
+        <section
+          id="blog"
+          className="py-18 sm:py-24 px-4 sm:px-6 bg-panel border-b border-border"
+        >
           <div className="max-w-6xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
               <div className="space-y-2.5">
@@ -741,7 +833,8 @@ export default function HomePage() {
                   Writing & field notes
                 </h2>
                 <p className="text-sm sm:text-base text-muted-foreground max-w-[56ch]">
-                  Practical notes on test design, regression strategies, and software quality.
+                  Practical notes on test design, regression strategies, and
+                  software quality.
                 </p>
               </div>
               <Link
@@ -759,8 +852,8 @@ export default function HomePage() {
                 blogPosts.length === 1
                   ? "max-w-3xl"
                   : blogPosts.length === 2
-                  ? "grid gap-6 md:grid-cols-2"
-                  : "grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+                    ? "grid gap-6 md:grid-cols-2"
+                    : "grid gap-6 md:grid-cols-2 lg:grid-cols-3"
               }
             >
               {blogPosts.map((post) => {
@@ -798,15 +891,24 @@ export default function HomePage() {
                               {post.tags[0]}
                             </span>
                           ) : (
-                            <span className="font-mono text-[11px] text-pass">Field Note</span>
+                            <span className="font-mono text-[11px] text-pass">
+                              Field Note
+                            </span>
                           )}
                           <div className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
-                            <time dateTime={new Date(post.publishedAt).toISOString()}>
-                              {new Date(post.publishedAt).toLocaleDateString("en-US", {
-                                year: "numeric",
-                                month: "short",
-                                day: "numeric",
-                              })}
+                            <time
+                              dateTime={new Date(
+                                post.publishedAt,
+                              ).toISOString()}
+                            >
+                              {new Date(post.publishedAt).toLocaleDateString(
+                                "en-US",
+                                {
+                                  year: "numeric",
+                                  month: "short",
+                                  day: "numeric",
+                                },
+                              )}
                             </time>
                             <span aria-hidden="true">·</span>
                             <span className="inline-flex items-center gap-1">
@@ -858,7 +960,10 @@ export default function HomePage() {
 
       {/* 6. Education — Refined Editorial Layout */}
       {educations.length > 0 && (
-        <section id="education" className="py-18 sm:py-24 px-4 sm:px-6 border-b border-border">
+        <section
+          id="education"
+          className="py-18 sm:py-24 px-4 sm:px-6 border-b border-border"
+        >
           <div className="max-w-6xl mx-auto">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
               {/* Left editorial header rail */}
@@ -873,7 +978,8 @@ export default function HomePage() {
                   Education
                 </h2>
                 <p className="text-sm sm:text-[15px] text-muted-foreground leading-relaxed max-w-[34ch]">
-                  Formal foundation in computer science, systems thinking, and software engineering.
+                  Formal foundation in computer science, systems thinking, and
+                  software engineering.
                 </p>
               </div>
 
@@ -895,14 +1001,24 @@ export default function HomePage() {
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="inline-flex items-center gap-2.5">
                           <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-pass/8 text-pass ring-1 ring-pass/15">
-                            <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                            <GraduationCap
+                              className="h-4 w-4"
+                              aria-hidden="true"
+                            />
                           </span>
                           <span className="font-mono text-xs tracking-wide text-ink/80 font-medium">
-                            {formatPeriod(edu.startDate, edu.endDate, edu.current)}
+                            {formatPeriod(
+                              edu.startDate,
+                              edu.endDate,
+                              edu.current,
+                            )}
                           </span>
                           {edu.current && (
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-pass/10 px-2.5 py-0.5 text-[11px] font-medium text-pass">
-                              <span className="h-1.5 w-1.5 rounded-full bg-pass" aria-hidden="true" />
+                              <span
+                                className="h-1.5 w-1.5 rounded-full bg-pass"
+                                aria-hidden="true"
+                              />
                               In progress
                             </span>
                           )}
@@ -910,7 +1026,10 @@ export default function HomePage() {
 
                         {edu.location && (
                           <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <MapPin className="h-3.5 w-3.5 text-muted-foreground/75 shrink-0" aria-hidden="true" />
+                            <MapPin
+                              className="h-3.5 w-3.5 text-muted-foreground/75 shrink-0"
+                              aria-hidden="true"
+                            />
                             <span>{edu.location}</span>
                           </span>
                         )}
@@ -924,7 +1043,10 @@ export default function HomePage() {
                         <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-ink leading-snug">
                           {edu.degree}
                           {edu.field ? (
-                            <span className="text-ink/70 font-normal"> in {edu.field}</span>
+                            <span className="text-ink/70 font-normal">
+                              {" "}
+                              in {edu.field}
+                            </span>
                           ) : null}
                         </h3>
                       </div>
@@ -946,7 +1068,10 @@ export default function HomePage() {
 
       {/* 7. Testimonials (3-column masonry layout matching reference, styled in portfolio palette) */}
       {testimonials.length > 0 && (
-        <section id="testimonials" className="py-16 sm:py-20 px-4 sm:px-6 bg-panel border-b border-border">
+        <section
+          id="testimonials"
+          className="py-16 sm:py-20 px-4 sm:px-6 bg-panel border-b border-border"
+        >
           <div className="max-w-6xl mx-auto">
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink text-center mb-10 sm:mb-12">
               Endorsements
@@ -956,12 +1081,15 @@ export default function HomePage() {
                 testimonials.length === 1
                   ? "max-w-md mx-auto"
                   : testimonials.length === 2
-                  ? "columns-1 md:columns-2 gap-6 max-w-4xl mx-auto"
-                  : "columns-1 md:columns-2 lg:columns-3 gap-6"
+                    ? "columns-1 md:columns-2 gap-6 max-w-4xl mx-auto"
+                    : "columns-1 md:columns-2 lg:columns-3 gap-6"
               }
             >
               {testimonials.map((item) => {
-                const rating = Math.min(5, Math.max(1, Math.round(item.rating || 5)));
+                const rating = Math.min(
+                  5,
+                  Math.max(1, Math.round(item.rating || 5)),
+                );
                 return (
                   <blockquote
                     key={item.id}
@@ -1012,7 +1140,9 @@ export default function HomePage() {
                       >
                         “
                       </span>
-                      <p className="text-sm leading-relaxed text-ink/85">{item.content}</p>
+                      <p className="text-sm leading-relaxed text-ink/85">
+                        {item.content}
+                      </p>
                     </div>
 
                     {/* Divider + author footer */}
@@ -1060,13 +1190,18 @@ export default function HomePage() {
                   Start a conversation
                 </h2>
                 <p className="mt-2 text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[46ch]">
-                  Hiring for an SQA role, planning a release audit, or looking for QA + web engineering support? Send a note directly or use the links below.
+                  Hiring for an SQA role, planning a release audit, or looking
+                  for QA + web engineering support? Send a note directly or use
+                  the links below.
                 </p>
               </div>
 
               <dl className="space-y-4 text-sm border-t border-border pt-6">
                 <div className="flex items-start gap-3">
-                  <Mail className="h-4 w-4 mt-0.5 text-pass shrink-0" aria-hidden="true" />
+                  <Mail
+                    className="h-4 w-4 mt-0.5 text-pass shrink-0"
+                    aria-hidden="true"
+                  />
                   <div className="min-w-0 space-y-1">
                     <dt className="text-xs text-muted-foreground">Email</dt>
                     <dd className="flex flex-wrap items-center gap-2">
@@ -1084,7 +1219,10 @@ export default function HomePage() {
                       >
                         {copiedEmail ? (
                           <>
-                            <Check className="h-3 w-3 text-pass" aria-hidden="true" />
+                            <Check
+                              className="h-3 w-3 text-pass"
+                              aria-hidden="true"
+                            />
                             Copied
                           </>
                         ) : (
@@ -1100,7 +1238,10 @@ export default function HomePage() {
 
                 {profile.showPhone && profile.phone && (
                   <div className="flex items-start gap-3">
-                    <Phone className="h-4 w-4 mt-0.5 text-pass shrink-0" aria-hidden="true" />
+                    <Phone
+                      className="h-4 w-4 mt-0.5 text-pass shrink-0"
+                      aria-hidden="true"
+                    />
                     <div>
                       <dt className="text-xs text-muted-foreground">Phone</dt>
                       <dd>
@@ -1117,10 +1258,17 @@ export default function HomePage() {
 
                 {profile.location && (
                   <div className="flex items-start gap-3">
-                    <MapPin className="h-4 w-4 mt-0.5 text-pass shrink-0" aria-hidden="true" />
+                    <MapPin
+                      className="h-4 w-4 mt-0.5 text-pass shrink-0"
+                      aria-hidden="true"
+                    />
                     <div>
-                      <dt className="text-xs text-muted-foreground">Location</dt>
-                      <dd className="font-medium text-ink">{profile.location}</dd>
+                      <dt className="text-xs text-muted-foreground">
+                        Location
+                      </dt>
+                      <dd className="font-medium text-ink">
+                        {profile.location}
+                      </dd>
                     </div>
                   </div>
                 )}

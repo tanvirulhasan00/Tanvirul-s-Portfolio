@@ -6,7 +6,13 @@ import {
   type LoaderFunctionArgs,
   type MetaFunction,
 } from "react-router";
-import { ArrowUpRight, ExternalLink, FolderGit2, Search } from "lucide-react";
+import {
+  ArrowUpRight,
+  ExternalLink,
+  FileCheck2,
+  FolderGit2,
+  Search,
+} from "lucide-react";
 import { getPublishedProjects } from "~/lib/server/public-data";
 import { cachedRouteLoader, seedRouteCache } from "~/lib/client-route-cache";
 import { Breadcrumb } from "~/components/ui/breadcrumb";
@@ -29,7 +35,9 @@ export async function clientLoader({ serverLoader }: ClientLoaderFunctionArgs) {
 
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
   const siteName = loaderData?.siteSettings?.siteName || "Tanvirul Hasan";
-  const projectTech = (loaderData?.projects || []).flatMap((p) => p.technologies);
+  const projectTech = (loaderData?.projects || []).flatMap(
+    (p) => p.technologies,
+  );
   return buildSeoMeta({
     title: `QA Case Files & Projects — ${siteName}`,
     description:
@@ -62,7 +70,11 @@ export default function WorkPage() {
   useEffect(() => {
     seedRouteCache("route:work", loaderData);
     for (const project of projects) {
-      seedRouteCache(`route:work:${project.slug}`, { project, siteSettings, siteUrl });
+      seedRouteCache(`route:work:${project.slug}`, {
+        project,
+        siteSettings,
+        siteUrl,
+      });
     }
   }, [loaderData, projects, siteSettings, siteUrl]);
 
@@ -75,7 +87,8 @@ export default function WorkPage() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return projects.filter((p) => {
-      const matchesTech = selectedTech === "all" || p.technologies.includes(selectedTech);
+      const matchesTech =
+        selectedTech === "all" || p.technologies.includes(selectedTech);
       const matchesQuery =
         !q ||
         p.title.toLowerCase().includes(q) ||
@@ -87,10 +100,18 @@ export default function WorkPage() {
 
   return (
     <div className="bg-paper text-ink py-14 sm:py-20 px-4 sm:px-6">
-      <JsonLd data={buildWorkIndexJsonLd({ siteUrl: siteUrl || "", siteSettings, projects })} />
+      <JsonLd
+        data={buildWorkIndexJsonLd({
+          siteUrl: siteUrl || "",
+          siteSettings,
+          projects,
+        })}
+      />
       <div className="max-w-6xl mx-auto space-y-10">
         <header className="space-y-3 border-b border-border pb-8">
-          <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Case files" }]} />
+          <Breadcrumb
+            items={[{ label: "Home", to: "/" }, { label: "Case files" }]}
+          />
           <div className="inline-flex items-center gap-2.5 pt-1">
             <span className="h-px w-6 bg-pass" aria-hidden="true" />
             <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-pass font-medium">
@@ -101,7 +122,8 @@ export default function WorkPage() {
             Case files
           </h1>
           <p className="text-base sm:text-lg text-muted-foreground max-w-[64ch]">
-            Verification suites, manual and automated test documentation, and engineering work. Open any entry to inspect the full case file.
+            Verification suites, manual and automated test documentation, and
+            engineering work. Open any entry to inspect the full case file.
           </p>
         </header>
 
@@ -131,7 +153,11 @@ export default function WorkPage() {
             </div>
 
             {allTechnologies.length > 0 && (
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by technology">
+              <div
+                className="flex flex-wrap gap-1.5"
+                role="group"
+                aria-label="Filter by technology"
+              >
                 <button
                   type="button"
                   onClick={() => setSelectedTech("all")}
@@ -167,7 +193,9 @@ export default function WorkPage() {
         {filtered.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border bg-panel p-12 text-left space-y-3">
             <h2 className="font-display text-lg font-semibold text-ink">
-              {projects.length === 0 ? "No case files published yet" : "No matching case files"}
+              {projects.length === 0
+                ? "No case files published yet"
+                : "No matching case files"}
             </h2>
             <p className="text-sm text-muted-foreground">
               {projects.length === 0
@@ -188,114 +216,120 @@ export default function WorkPage() {
             )}
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="space-y-4">
             {filtered.map((project, idx) => (
               <article
                 key={project.id}
-                className="group relative flex flex-col overflow-hidden rounded-xl border border-border/80 bg-panel shadow-[0_1px_2px_rgba(20,32,43,0.04)] transition-all duration-200 hover:border-pass/45 hover:shadow-[0_10px_28px_-14px_rgba(20,32,43,0.14)]"
+                className="group relative overflow-hidden rounded-xl border border-border/80 bg-panel shadow-[0_1px_2px_rgba(20,32,43,0.04)] transition-all duration-200 hover:border-pass/45 hover:shadow-[0_10px_26px_-12px_rgba(20,32,43,0.14)]"
               >
                 <div
                   aria-hidden="true"
-                  className="h-[2px] w-full bg-gradient-to-r from-pass/75 via-pass/25 to-transparent"
+                  className="absolute inset-y-0 left-0 w-[3.5px] bg-gradient-to-b from-pass/80 via-pass/35 to-transparent"
                 />
 
-                {project.coverImageUrl && (
-                  <Link
-                    to={`/work/${project.slug}`}
-                    prefetch="intent"
-                    className="block overflow-hidden border-b border-border/70 bg-paper aspect-[16/9]"
-                  >
-                    <SmartImage
-                      src={project.coverImageUrl}
-                      alt={project.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                    />
-                  </Link>
-                )}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 px-6 py-5 sm:px-7 sm:py-6">
+                  <div className="flex items-center gap-4 sm:gap-5 min-w-0 flex-1">
+                    {project.coverImageUrl ? (
+                      <Link
+                        to={`/work/${project.slug}`}
+                        prefetch="intent"
+                        className="block h-20 w-32 shrink-0 overflow-hidden rounded-lg border border-border/80 bg-paper"
+                      >
+                        <SmartImage
+                          src={project.coverImageUrl}
+                          alt={project.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </Link>
+                    ) : (
+                      <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pass/8 text-pass ring-1 ring-pass/15">
+                        <FileCheck2 className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                    )}
 
-                <div className="flex flex-1 flex-col justify-between gap-6 p-6 sm:p-7">
-                  <div className="space-y-3.5">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5 font-mono text-xs text-muted-foreground">
-                        <span className="text-pass font-semibold">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="font-mono text-xs font-semibold text-pass shrink-0">
                           {String(idx + 1).padStart(2, "0")}
                         </span>
-                        <span aria-hidden="true" className="text-border">/</span>
-                        <span className="truncate max-w-[200px]">{project.slug}</span>
+                        <h2 className="font-display text-lg sm:text-xl font-semibold tracking-tight text-ink truncate">
+                          <Link
+                            to={`/work/${project.slug}`}
+                            prefetch="intent"
+                            className="hover:text-pass transition-colors"
+                          >
+                            {project.title}
+                          </Link>
+                        </h2>
                         {project.featured && (
-                          <span className="inline-flex items-center rounded-full bg-pass/8 px-2 py-0.5 text-[10px] font-medium text-pass">
+                          <span className="hidden sm:inline-flex shrink-0 items-center rounded-full bg-pass/10 px-2.5 py-0.5 text-[11px] font-medium text-pass">
                             Featured
                           </span>
                         )}
                       </div>
+                      <p className="mt-1.5 text-sm sm:text-[15px] text-muted-foreground leading-relaxed line-clamp-2">
+                        {project.shortDescription}
+                      </p>
+                    </div>
+                  </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {project.liveUrl && (
-                          <a
-                            href={project.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="Open live artifact"
-                            aria-label={`Open live artifact for ${project.title}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
+                  <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-16 sm:pl-0">
+                    {project.technologies.length > 0 && (
+                      <div className="hidden md:flex items-center gap-1.5">
+                        {project.technologies.slice(0, 3).map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded-full bg-paper border border-border/70 px-3 py-1 text-xs font-medium text-ink/75 max-w-[130px] truncate"
                           >
-                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                          </a>
-                        )}
-                        {project.repoUrl && (
-                          <a
-                            href={project.repoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="View repository"
-                            aria-label={`View repository for ${project.title}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
-                          >
-                            <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          </a>
+                            {tech}
+                          </span>
+                        ))}
+                        {project.technologies.length > 3 && (
+                          <span className="rounded-full bg-paper border border-border/70 px-2 py-1 font-mono text-xs text-muted-foreground">
+                            +{project.technologies.length - 3}
+                          </span>
                         )}
                       </div>
-                    </div>
+                    )}
 
-                    <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-ink leading-snug">
+                    <div className="flex items-center gap-2">
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Open live artifact"
+                          aria-label={`Open live artifact for ${project.title}`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
+                        >
+                          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                        </a>
+                      )}
+                      {project.repoUrl && (
+                        <a
+                          href={project.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="View repository"
+                          aria-label={`View repository for ${project.title}`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-paper/60 text-muted-foreground hover:border-pass/40 hover:text-pass transition-colors"
+                        >
+                          <FolderGit2 className="h-4 w-4" aria-hidden="true" />
+                        </a>
+                      )}
                       <Link
                         to={`/work/${project.slug}`}
                         prefetch="intent"
-                        className="hover:text-pass transition-colors"
+                        className="inline-flex items-center gap-1 pl-1.5 text-sm font-semibold text-pass hover:text-ink transition-colors"
                       >
-                        {project.title}
+                        <span>Inspect</span>
+                        <ArrowUpRight
+                          className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
                       </Link>
-                    </h2>
-
-                    <p className="text-sm sm:text-[15px] text-muted-foreground leading-relaxed">
-                      {project.shortDescription}
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-border/70 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.technologies.map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-full bg-paper border border-border/70 px-2.5 py-0.5 text-[11px] font-medium text-ink/75"
-                        >
-                          {tech}
-                        </span>
-                      ))}
                     </div>
-
-                    <Link
-                      to={`/work/${project.slug}`}
-                      prefetch="intent"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-pass hover:text-ink transition-colors ml-auto"
-                    >
-                      <span>Read case file</span>
-                      <ArrowUpRight
-                        className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        aria-hidden="true"
-                      />
-                    </Link>
                   </div>
                 </div>
               </article>
