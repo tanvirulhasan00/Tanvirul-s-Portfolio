@@ -16,6 +16,7 @@ import {
   Download,
   ExternalLink,
   FolderGit2,
+  GraduationCap,
   MapPin,
   Mail,
   Phone,
@@ -755,40 +756,89 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 6. Education — Academic Ledger */}
+      {/* 6. Education — Refined Editorial Layout */}
       {educations.length > 0 && (
-        <section id="education" className="py-16 sm:py-20 px-4 sm:px-6 border-b border-border">
+        <section id="education" className="py-18 sm:py-24 px-4 sm:px-6 border-b border-border">
           <div className="max-w-6xl mx-auto">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink mb-8">
-              Education
-            </h2>
-            <div className="rounded-lg border border-border bg-panel divide-y divide-border">
-              {educations.map((edu) => (
-                <div
-                  key={edu.id}
-                  className="p-5 sm:p-6 grid gap-3 md:grid-cols-12 md:items-baseline"
-                >
-                  <div className="md:col-span-4 space-y-1">
-                    <p className="font-mono text-xs font-medium text-ink">
-                      {formatPeriod(edu.startDate, edu.endDate, edu.current)}
-                    </p>
-                    {edu.location && (
-                      <p className="text-xs text-muted-foreground">{edu.location}</p>
-                    )}
-                  </div>
-                  <div className="md:col-span-8 space-y-1.5">
-                    <h3 className="font-display text-lg font-semibold text-ink">
-                      {edu.degree} in {edu.field}
-                    </h3>
-                    <p className="text-sm font-medium text-pass">{edu.institution}</p>
-                    {edu.description && (
-                      <p className="text-sm text-muted-foreground leading-relaxed max-w-[65ch]">
-                        {edu.description}
-                      </p>
-                    )}
-                  </div>
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+              {/* Left editorial header rail */}
+              <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-3">
+                <div className="inline-flex items-center gap-2.5">
+                  <span className="h-px w-6 bg-pass" aria-hidden="true" />
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-pass font-medium">
+                    Academic Background
+                  </span>
                 </div>
-              ))}
+                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+                  Education
+                </h2>
+                <p className="text-sm sm:text-[15px] text-muted-foreground leading-relaxed max-w-[34ch]">
+                  Formal foundation in computer science, systems thinking, and software engineering.
+                </p>
+              </div>
+
+              {/* Right refined degree cards */}
+              <div className="lg:col-span-8 space-y-5">
+                {educations.map((edu) => (
+                  <article
+                    key={edu.id}
+                    className="group relative overflow-hidden rounded-xl border border-border/80 bg-panel shadow-[0_1px_2px_rgba(20,32,43,0.04)] transition-all duration-200 hover:border-pass/40 hover:shadow-[0_8px_24px_-12px_rgba(20,32,43,0.12)]"
+                  >
+                    {/* Delicate top emerald hairline */}
+                    <div
+                      aria-hidden="true"
+                      className="h-[2px] w-full bg-gradient-to-r from-pass/75 via-pass/25 to-transparent"
+                    />
+
+                    <div className="p-6 sm:p-9 space-y-5">
+                      {/* Quiet top row: graduation medallion, period, and location */}
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="inline-flex items-center gap-2.5">
+                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-pass/8 text-pass ring-1 ring-pass/15">
+                            <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <span className="font-mono text-xs tracking-wide text-ink/80 font-medium">
+                            {formatPeriod(edu.startDate, edu.endDate, edu.current)}
+                          </span>
+                          {edu.current && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-pass/10 px-2.5 py-0.5 text-[11px] font-medium text-pass">
+                              <span className="h-1.5 w-1.5 rounded-full bg-pass" aria-hidden="true" />
+                              In progress
+                            </span>
+                          )}
+                        </div>
+
+                        {edu.location && (
+                          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <MapPin className="h-3.5 w-3.5 text-muted-foreground/75 shrink-0" aria-hidden="true" />
+                            <span>{edu.location}</span>
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Primary typographic focal point */}
+                      <div className="space-y-1.5">
+                        <p className="text-sm font-medium text-pass tracking-tight">
+                          {edu.institution}
+                        </p>
+                        <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-ink leading-snug">
+                          {edu.degree}
+                          {edu.field ? (
+                            <span className="text-ink/70 font-normal"> in {edu.field}</span>
+                          ) : null}
+                        </h3>
+                      </div>
+
+                      {/* Description with subtle vertical editorial rule */}
+                      {edu.description && (
+                        <p className="pl-4 border-l-2 border-pass/25 text-sm sm:text-[15px] text-muted-foreground leading-relaxed max-w-[62ch]">
+                          {edu.description}
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
         </section>
