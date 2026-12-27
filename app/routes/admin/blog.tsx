@@ -52,14 +52,14 @@ export default function AdminBlogPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-ink">Blog Posts</h1>
-          <p className="text-sm text-ink/60">Manage articles, case studies, and QA insights.</p>
+          <p className="text-sm text-muted-foreground">Manage articles, case studies, and QA insights.</p>
         </div>
         <Link
           to={adminPath("blog/new")}
-          className="inline-flex items-center rounded-md bg-pass px-4 py-2 text-sm font-medium text-white shadow hover:bg-pass/90"
+          className="inline-flex min-h-11 sm:min-h-10 items-center rounded-md bg-pass px-4 py-2 text-sm font-medium text-pass-foreground shadow hover:bg-pass/90 transition-colors"
         >
           New Post with AI
         </Link>
@@ -67,10 +67,74 @@ export default function AdminBlogPage({
 
       <FirestoreErrorBanner error={loaderData?.error} />
 
-      <div className="rounded-xl border border-border bg-panel shadow-sm overflow-hidden">
+      {/* Mobile card list (< md) */}
+      <div className="md:hidden space-y-3">
+        {posts.length === 0 ? (
+          <div className="rounded-xl border border-border bg-panel p-8 text-center text-sm text-muted-foreground">
+            No blog posts found. Create your first one using AI assistant!
+          </div>
+        ) : (
+          posts.map((post) => (
+            <article
+              key={post.id}
+              className="rounded-xl border border-border bg-panel p-4 space-y-3 shadow-sm"
+            >
+              <div className="flex items-start gap-3">
+                {post.coverImageUrl && (
+                  <SmartImage
+                    src={post.coverImageUrl}
+                    alt={post.title}
+                    loading="lazy"
+                    className="h-14 w-20 rounded border border-border object-cover bg-paper shrink-0"
+                  />
+                )}
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="font-medium text-ink text-sm leading-snug line-clamp-2">
+                      {post.title}
+                    </h2>
+                    <span
+                      className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                        post.isPublished ? "bg-pass/10 text-pass" : "bg-warn/10 text-warn"
+                      }`}
+                    >
+                      {post.isPublished ? "Published" : "Draft"}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground font-mono truncate">/{post.slug}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {new Date(post.createdAt).toLocaleDateString()}
+                    {post.tags?.length ? ` · ${post.tags.join(", ")}` : ""}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-2 border-t border-border/70">
+                <Link
+                  to={adminPath(`blog/${post.id}/edit`)}
+                  className="flex-1 inline-flex min-h-10 items-center justify-center rounded-md border border-border bg-panel px-3 py-2 text-xs font-medium text-ink hover:bg-muted"
+                >
+                  Edit
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(post.id)}
+                  disabled={deletingId === post.id}
+                  className="flex-1 inline-flex min-h-10 items-center justify-center rounded-md border border-signal/30 bg-panel px-3 py-2 text-xs font-medium text-signal hover:bg-signal/10 disabled:opacity-50"
+                >
+                  {deletingId === post.id ? "Deleting..." : "Delete"}
+                </button>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      {/* Desktop table (md+) */}
+      <div className="hidden md:block rounded-xl border border-border bg-panel shadow-sm overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-border bg-paper/50 text-xs font-semibold text-ink/70">
+            <tr className="border-b border-border bg-paper/50 text-xs font-semibold text-muted-foreground">
               <th className="p-4">Title</th>
               <th className="p-4">Tags</th>
               <th className="p-4">Status</th>
@@ -81,7 +145,7 @@ export default function AdminBlogPage({
           <tbody className="divide-y divide-border text-sm">
             {posts.length === 0 ? (
               <tr>
-                <td colSpan={5} className="p-8 text-center text-ink/50">
+                <td colSpan={5} className="p-8 text-center text-muted-foreground">
                   No blog posts found. Create your first one using AI assistant!
                 </td>
               </tr>
@@ -100,7 +164,7 @@ export default function AdminBlogPage({
                       )}
                       <div className="min-w-0">
                         <div className="line-clamp-1">{post.title}</div>
-                        <div className="text-xs text-ink/50 font-mono">/{post.slug}</div>
+                        <div className="text-xs text-muted-foreground font-mono">/{post.slug}</div>
                       </div>
                     </div>
                   </td>
@@ -114,20 +178,21 @@ export default function AdminBlogPage({
                       {post.isPublished ? "Published" : "Draft"}
                     </span>
                   </td>
-                  <td className="p-4 text-xs text-ink/60 font-mono">
+                  <td className="p-4 text-xs text-muted-foreground font-mono">
                     {new Date(post.createdAt).toLocaleDateString()}
                   </td>
-                  <td className="p-4 text-right space-x-2">
+                  <td className="p-4 text-right whitespace-nowrap space-x-2">
                     <Link
                       to={adminPath(`blog/${post.id}/edit`)}
-                      className="text-pass hover:underline font-medium text-xs"
+                      className="inline-flex items-center rounded-md border border-border bg-panel px-3 py-1.5 text-xs font-medium text-ink hover:bg-muted"
                     >
                       Edit
                     </Link>
                     <button
+                      type="button"
                       onClick={() => handleDelete(post.id)}
                       disabled={deletingId === post.id}
-                      className="text-signal hover:underline font-medium text-xs disabled:opacity-50"
+                      className="inline-flex items-center rounded-md border border-signal/30 bg-panel px-3 py-1.5 text-xs font-medium text-signal hover:bg-signal/10 disabled:opacity-50"
                     >
                       {deletingId === post.id ? "Deleting..." : "Delete"}
                     </button>

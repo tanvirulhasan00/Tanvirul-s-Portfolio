@@ -91,7 +91,7 @@ export default function AdminMessagesPage({
           </p>
         </div>
 
-        <div className="flex gap-1.5" role="group" aria-label="Filter messages">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter messages">
           {(
             [
               { id: "inbox", label: `Inbox (${messages.length - archivedCount})` },
@@ -104,7 +104,7 @@ export default function AdminMessagesPage({
               type="button"
               onClick={() => setTab(item.id)}
               aria-pressed={tab === item.id}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`min-h-10 sm:min-h-8 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                 tab === item.id
                   ? "bg-ink text-paper"
                   : "border border-border bg-panel text-muted-foreground hover:text-ink"
@@ -151,7 +151,7 @@ export default function AdminMessagesPage({
                       <span className="font-semibold text-ink">{msg.name || "Anonymous"}</span>
                       <span className="text-xs text-muted-foreground font-mono">{msg.email}</span>
                       {!msg.read && (
-                        <span className="rounded bg-pass px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white">
+                        <span className="rounded bg-pass px-1.5 py-0.5 font-mono text-[10px] font-semibold text-pass-foreground">
                           UNREAD
                         </span>
                       )}
@@ -170,14 +170,14 @@ export default function AdminMessagesPage({
                   <div className="flex flex-wrap gap-2 shrink-0">
                     <a
                       href={`mailto:${msg.email}?subject=${encodeURIComponent(`Re: ${msg.subject || "Your inquiry"}`)}`}
-                      className="rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-paper hover:bg-ink/90"
+                      className="inline-flex min-h-10 sm:min-h-8 items-center rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-paper hover:bg-ink/90"
                     >
                       Reply
                     </a>
                     <button
                       type="button"
                       onClick={() => setRead(msg.id, !msg.read)}
-                      className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-paper"
+                      className="inline-flex min-h-10 sm:min-h-8 items-center gap-1 rounded-md border border-border bg-panel px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-muted"
                       title={msg.read ? "Mark unread" : "Mark read"}
                     >
                       <MailOpen className="h-3.5 w-3.5" aria-hidden="true" />
@@ -186,7 +186,7 @@ export default function AdminMessagesPage({
                     <button
                       type="button"
                       onClick={() => toggleArchive(msg)}
-                      className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-paper"
+                      className="inline-flex min-h-10 sm:min-h-8 items-center gap-1 rounded-md border border-border bg-panel px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-muted"
                     >
                       <Archive className="h-3.5 w-3.5" aria-hidden="true" />
                       {msg.archived ? "Restore" : "Archive"}
@@ -194,7 +194,7 @@ export default function AdminMessagesPage({
                     <button
                       type="button"
                       onClick={() => handleDelete(msg.id)}
-                      className="inline-flex items-center gap-1 rounded-md border border-signal/30 px-2.5 py-1.5 text-xs font-medium text-signal hover:bg-signal/5"
+                      className="inline-flex min-h-10 sm:min-h-8 items-center gap-1 rounded-md border border-signal/30 bg-panel px-2.5 py-1.5 text-xs font-medium text-signal hover:bg-signal/10"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       Delete

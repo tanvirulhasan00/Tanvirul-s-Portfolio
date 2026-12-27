@@ -282,14 +282,14 @@ export default function AdminDashboardPage() {
         <div className="flex flex-wrap gap-2">
           <Link
             to={adminPath("blog/new")}
-            className="inline-flex items-center gap-1.5 rounded-md bg-pass px-4 py-2 text-sm font-medium text-white hover:bg-pass/90 transition-colors"
+            className="inline-flex min-h-11 sm:min-h-10 items-center gap-1.5 rounded-md bg-pass px-4 py-2 text-sm font-medium text-pass-foreground hover:bg-pass/90 transition-colors"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             New blog post
           </Link>
           <Link
             to={adminPath("projects")}
-            className="inline-flex items-center gap-1.5 rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper hover:bg-ink/90 transition-colors"
+            className="inline-flex min-h-11 sm:min-h-10 items-center gap-1.5 rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper hover:bg-ink/90 transition-colors"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add case file
@@ -331,7 +331,7 @@ export default function AdminDashboardPage() {
           type="button"
           onClick={handleSeedFirestore}
           disabled={seeding}
-          className="inline-flex items-center justify-center gap-2 rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper hover:bg-ink/90 disabled:opacity-60 transition-colors shrink-0"
+          className="inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-2 rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper hover:bg-ink/90 disabled:opacity-60 transition-colors shrink-0"
         >
           {seeding && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           {seeding
@@ -380,7 +380,7 @@ export default function AdminDashboardPage() {
         </div>
         <Link
           to={adminPath("profile")}
-          className="inline-flex items-center justify-center rounded-md border border-border bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-muted transition-colors shrink-0"
+          className="inline-flex min-h-11 sm:min-h-10 items-center justify-center rounded-md border border-border bg-panel px-4 py-2 text-sm font-medium text-ink hover:bg-muted transition-colors shrink-0"
         >
           Manage profile
         </Link>

@@ -233,7 +233,7 @@ export function BlogAuthorSection({
                     href={author.resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-white px-3 py-1.5 text-xs font-medium text-ink hover:bg-muted transition-colors"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-panel px-3 py-1.5 text-xs font-medium text-ink hover:bg-muted transition-colors"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     Résumé

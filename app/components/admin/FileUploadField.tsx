@@ -21,7 +21,7 @@ interface FileUploadFieldProps {
 }
 
 const inputCls =
-  "w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-ink outline-none focus:border-pass focus:ring-1 focus:ring-pass";
+  "min-w-0 flex-1 w-full min-h-11 sm:min-h-10 rounded-md border border-border bg-panel px-3 py-2 text-base sm:text-sm text-ink outline-none focus:border-pass focus:ring-1 focus:ring-pass";
 
 export function FileUploadField({
   label,
@@ -140,7 +140,7 @@ export function FileUploadField({
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-white px-3 py-2 text-xs font-medium text-ink hover:bg-paper transition-colors disabled:opacity-60"
+          className="inline-flex min-h-11 sm:min-h-10 shrink-0 items-center gap-1.5 rounded-md border border-border bg-panel px-3.5 py-2 text-xs font-medium text-ink hover:bg-muted transition-colors disabled:opacity-60"
         >
           {uploading ? (
             <>

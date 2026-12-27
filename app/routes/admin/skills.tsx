@@ -26,8 +26,9 @@ export async function clientLoader() {
 }
 clientLoader.hydrate = true as const;
 
-const inputCls = "w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-ink outline-none focus:border-pass focus:ring-1 focus:ring-pass";
-const btnSm = "rounded-md border border-border bg-white px-3 py-1.5 text-xs font-medium text-ink hover:bg-paper";
+const inputCls = "w-full min-h-11 sm:min-h-10 rounded-md border border-border bg-panel px-3 py-2 text-base sm:text-sm text-ink outline-none focus:border-pass focus:ring-1 focus:ring-pass";
+const btnSm = "min-h-10 sm:min-h-8 rounded-md border border-border bg-panel px-3 py-1.5 text-xs font-medium text-ink hover:bg-muted";
+const btnDangerSm = "min-h-10 sm:min-h-8 rounded-md border border-signal/30 bg-panel px-3 py-1.5 text-xs font-medium text-signal hover:bg-signal/10";
 
 export default function AdminSkillsPage({
   loaderData,
@@ -74,6 +75,7 @@ export default function AdminSkillsPage({
   const startEditGroup = (g: SkillGroup) => {
     setEditingGroupId(g.id);
     setGroupForm({ name: g.name, description: g.description || "", isPublished: g.isPublished });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const removeGroup = async (g: SkillGroup) => {
@@ -136,8 +138,8 @@ export default function AdminSkillsPage({
 
       <div className="grid gap-6 lg:grid-cols-2 items-start">
         {/* Groups */}
-        <div className="space-y-4">
-          <form onSubmit={submitGroup} className="rounded-xl border border-border bg-panel p-6 shadow-sm space-y-4">
+        <div className="space-y-4 min-w-0">
+          <form onSubmit={submitGroup} className="rounded-xl border border-border bg-panel p-4 sm:p-6 shadow-sm space-y-4">
             <h2 className="text-base font-semibold text-ink">{editingGroupId ? "Edit Group" : "New Group"}</h2>
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-ink/80">Name</label>
@@ -151,8 +153,8 @@ export default function AdminSkillsPage({
               <input type="checkbox" checked={groupForm.isPublished} onChange={(e) => setGroupForm({ ...groupForm, isPublished: e.target.checked })} className="accent-[#0E7C66]" />
               Published
             </label>
-            <div className="flex items-center gap-3">
-              <button type="submit" className="rounded-md bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-ink/90">
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="submit" className="min-h-11 rounded-md bg-ink px-5 py-2.5 text-sm font-semibold text-paper shadow hover:bg-ink/90">
                 {editingGroupId ? "Update Group" : "Add Group"}
               </button>
               {editingGroupId && (
@@ -163,13 +165,36 @@ export default function AdminSkillsPage({
             </div>
           </form>
 
-          <div className="rounded-xl border border-border bg-panel shadow-sm overflow-hidden">
+          {/* Groups mobile list */}
+          <div className="md:hidden space-y-2.5">
             {groups.length === 0 ? (
-              <p className="p-6 text-sm text-ink/50">No groups yet.</p>
+              <p className="rounded-xl border border-border bg-panel p-5 text-sm text-muted-foreground">No groups yet.</p>
+            ) : (
+              groups.map((g) => (
+                <article key={g.id} className="rounded-xl border border-border bg-panel p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-ink text-sm">{g.name}</span>
+                    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${g.isPublished ? "bg-pass/10 text-pass" : "bg-warn/10 text-warn"}`}>
+                      {g.isPublished ? "Published" : "Draft"}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/70">
+                    <button type="button" onClick={() => startEditGroup(g)} className={btnSm}>Edit</button>
+                    <button type="button" onClick={() => removeGroup(g)} className={btnDangerSm}>Delete</button>
+                  </div>
+                </article>
+              ))
+            )}
+          </div>
+
+          {/* Groups desktop table */}
+          <div className="hidden md:block rounded-xl border border-border bg-panel shadow-sm overflow-x-auto">
+            {groups.length === 0 ? (
+              <p className="p-6 text-sm text-muted-foreground">No groups yet.</p>
             ) : (
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border bg-paper text-left text-ink/70">
+                  <tr className="border-b border-border bg-paper text-left text-muted-foreground">
                     <th className="p-3 font-semibold">Group</th>
                     <th className="p-3 font-semibold">Status</th>
                     <th className="p-3 font-semibold text-right">Actions</th>
@@ -186,8 +211,8 @@ export default function AdminSkillsPage({
                       </td>
                       <td className="p-3">
                         <div className="flex justify-end gap-2">
-                          <button onClick={() => startEditGroup(g)} className={btnSm}>Edit</button>
-                          <button onClick={() => removeGroup(g)} className="rounded-md border border-border bg-white px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Delete</button>
+                          <button type="button" onClick={() => startEditGroup(g)} className={btnSm}>Edit</button>
+                          <button type="button" onClick={() => removeGroup(g)} className={btnDangerSm}>Delete</button>
                         </div>
                       </td>
                     </tr>
@@ -199,8 +224,8 @@ export default function AdminSkillsPage({
         </div>
 
         {/* Skills */}
-        <div className="space-y-4">
-          <form onSubmit={submitSkill} className="rounded-xl border border-border bg-panel p-6 shadow-sm space-y-4">
+        <div className="space-y-4 min-w-0">
+          <form onSubmit={submitSkill} className="rounded-xl border border-border bg-panel p-4 sm:p-6 shadow-sm space-y-4">
             <h2 className="text-base font-semibold text-ink">{editingSkillId ? "Edit Skill" : "New Skill"}</h2>
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-ink/80">Group</label>
@@ -230,8 +255,8 @@ export default function AdminSkillsPage({
               <input type="checkbox" checked={skillForm.isPublished} onChange={(e) => setSkillForm({ ...skillForm, isPublished: e.target.checked })} className="accent-[#0E7C66]" />
               Published
             </label>
-            <div className="flex items-center gap-3">
-              <button type="submit" className="rounded-md bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-ink/90">
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="submit" className="min-h-11 rounded-md bg-ink px-5 py-2.5 text-sm font-semibold text-paper shadow hover:bg-ink/90">
                 {editingSkillId ? "Update Skill" : "Add Skill"}
               </button>
               {editingSkillId && (
@@ -242,13 +267,41 @@ export default function AdminSkillsPage({
             </div>
           </form>
 
-          <div className="rounded-xl border border-border bg-panel shadow-sm overflow-hidden">
+          {/* Skills mobile list */}
+          <div className="md:hidden space-y-2.5">
             {skills.length === 0 ? (
-              <p className="p-6 text-sm text-ink/50">No skills yet.</p>
+              <p className="rounded-xl border border-border bg-panel p-5 text-sm text-muted-foreground">No skills yet.</p>
+            ) : (
+              skills.map((s) => (
+                <article key={s.id} className="rounded-xl border border-border bg-panel p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-medium text-ink text-sm">{s.name}</p>
+                      <p className="text-xs text-muted-foreground capitalize">
+                        {groupName(s.groupId)} · {s.level}
+                      </p>
+                    </div>
+                    <span className={`inline-flex shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${s.isPublished ? "bg-pass/10 text-pass" : "bg-warn/10 text-warn"}`}>
+                      {s.isPublished ? "Published" : "Draft"}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/70">
+                    <button type="button" onClick={() => startEditSkill(s)} className={btnSm}>Edit</button>
+                    <button type="button" onClick={() => removeSkill(s.id)} className={btnDangerSm}>Delete</button>
+                  </div>
+                </article>
+              ))
+            )}
+          </div>
+
+          {/* Skills desktop table */}
+          <div className="hidden md:block rounded-xl border border-border bg-panel shadow-sm overflow-x-auto">
+            {skills.length === 0 ? (
+              <p className="p-6 text-sm text-muted-foreground">No skills yet.</p>
             ) : (
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border bg-paper text-left text-ink/70">
+                  <tr className="border-b border-border bg-paper text-left text-muted-foreground">
                     <th className="p-3 font-semibold">Skill</th>
                     <th className="p-3 font-semibold">Group</th>
                     <th className="p-3 font-semibold">Level</th>
@@ -260,8 +313,8 @@ export default function AdminSkillsPage({
                   {skills.map((s) => (
                     <tr key={s.id} className="border-b border-border last:border-0">
                       <td className="p-3 font-medium text-ink">{s.name}</td>
-                      <td className="p-3 text-ink/70">{groupName(s.groupId)}</td>
-                      <td className="p-3 text-ink/70 capitalize">{s.level}</td>
+                      <td className="p-3 text-muted-foreground">{groupName(s.groupId)}</td>
+                      <td className="p-3 text-muted-foreground capitalize">{s.level}</td>
                       <td className="p-3">
                         <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${s.isPublished ? "bg-pass/10 text-pass" : "bg-warn/10 text-warn"}`}>
                           {s.isPublished ? "Published" : "Draft"}
@@ -269,8 +322,8 @@ export default function AdminSkillsPage({
                       </td>
                       <td className="p-3">
                         <div className="flex justify-end gap-2">
-                          <button onClick={() => startEditSkill(s)} className={btnSm}>Edit</button>
-                          <button onClick={() => removeSkill(s.id)} className="rounded-md border border-border bg-white px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Delete</button>
+                          <button type="button" onClick={() => startEditSkill(s)} className={btnSm}>Edit</button>
+                          <button type="button" onClick={() => removeSkill(s.id)} className={btnDangerSm}>Delete</button>
                         </div>
                       </td>
                     </tr>

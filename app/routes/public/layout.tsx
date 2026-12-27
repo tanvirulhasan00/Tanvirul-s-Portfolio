@@ -13,6 +13,7 @@ import { getPublicLayoutData, type PublicLayoutData } from "~/lib/server/public-
 import { useAppDispatch, useAppSelector } from "~/store/hooks";
 import { setMobileNav as setMobileNavAction } from "~/store/uiSlice";
 import { SocialIcon } from "~/components/public/SocialIcon";
+import { ThemeToggle } from "~/components/ui/theme-toggle";
 
 export async function loader() {
   return getPublicLayoutData();
@@ -130,12 +131,13 @@ export default function PublicLayout() {
               ))}
 
               <div className="ml-3 pl-3 border-l border-border flex items-center gap-2">
+                <ThemeToggle />
                 {profile.resumeUrl && (
                   <a
                     href={profile.resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-white px-3 py-1.5 text-sm font-medium text-ink hover:bg-muted transition-colors"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-panel px-3 py-1.5 text-sm font-medium text-ink hover:bg-muted transition-colors"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     Download résumé
@@ -150,20 +152,23 @@ export default function PublicLayout() {
               </div>
             </nav>
 
-            <button
-              type="button"
-              className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-ink transition-colors"
-              onClick={() => setMobileNav(!mobileNavOpen)}
-              aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileNavOpen}
-              aria-controls="mobile-primary-nav"
-            >
-              {mobileNavOpen ? (
-                <X className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Menu className="h-5 w-5" aria-hidden="true" />
-              )}
-            </button>
+            <div className="md:hidden flex items-center gap-1.5">
+              <ThemeToggle />
+              <button
+                type="button"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-ink transition-colors"
+                onClick={() => setMobileNav(!mobileNavOpen)}
+                aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
+                aria-expanded={mobileNavOpen}
+                aria-controls="mobile-primary-nav"
+              >
+                {mobileNavOpen ? (
+                  <X className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-5 w-5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
 
           {mobileNavOpen && (
@@ -195,7 +200,7 @@ export default function PublicLayout() {
                     href={profile.resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-white px-3 py-2.5 text-sm font-medium text-ink hover:bg-muted"
+                    className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-panel px-3 py-2.5 text-sm font-medium text-ink hover:bg-muted"
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
                     Download résumé

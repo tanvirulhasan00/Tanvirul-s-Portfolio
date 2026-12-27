@@ -300,12 +300,12 @@ export default function NewBlogPage() {
   };
 
   const inputCls =
-    "w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-ink outline-none focus:border-pass focus:ring-1 focus:ring-pass";
+    "w-full min-h-11 sm:min-h-10 rounded-md border border-border bg-panel px-3 py-2 text-base sm:text-sm text-ink outline-none focus:border-pass focus:ring-1 focus:ring-pass";
   const wordCount = form.content.split(/\s+/).filter(Boolean).length;
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
             New blog post
@@ -323,7 +323,7 @@ export default function NewBlogPage() {
       </div>
 
       {/* AI Generator Panel */}
-      <div className="rounded-lg border border-pass/30 bg-panel p-6 space-y-4">
+      <div className="rounded-lg border border-pass/30 bg-panel p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <Sparkles className="h-5 w-5 text-pass" aria-hidden="true" />
           <h2 className="font-display font-semibold text-ink">AI Writing Assistant</h2>
@@ -392,7 +392,7 @@ export default function NewBlogPage() {
             type="button"
             onClick={handleGenerateDraft}
             disabled={!!aiBusy}
-            className="inline-flex items-center gap-2 rounded-md bg-pass px-5 py-2.5 text-sm font-semibold text-white hover:bg-pass/90 disabled:opacity-60"
+            className="inline-flex min-h-11 sm:min-h-10 items-center gap-2 rounded-md bg-pass px-5 py-2.5 text-sm font-semibold text-pass-foreground hover:bg-pass/90 disabled:opacity-60"
           >
             {aiBusy ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -406,7 +406,7 @@ export default function NewBlogPage() {
             type="button"
             onClick={handleGenerateOutline}
             disabled={!!aiBusy}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-white px-4 py-2.5 text-sm font-medium text-ink hover:bg-paper disabled:opacity-60"
+            className="inline-flex min-h-11 sm:min-h-10 items-center gap-1.5 rounded-md border border-border bg-panel px-4 py-2.5 text-sm font-medium text-ink hover:bg-muted disabled:opacity-60"
           >
             <ListTree className="h-4 w-4" aria-hidden="true" />
             Outline first
@@ -442,7 +442,7 @@ export default function NewBlogPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-lg border border-border bg-panel p-6 space-y-5"
+        className="rounded-lg border border-border bg-panel p-4 sm:p-6 space-y-5"
       >
         <div className="grid gap-5 md:grid-cols-2">
           <div className="space-y-1.5">
@@ -533,7 +533,7 @@ export default function NewBlogPage() {
               <button
                 type="button"
                 onClick={() => setPreviewMode(!previewMode)}
-                className="inline-flex items-center gap-1 rounded bg-paper border border-border px-2.5 py-1 text-xs font-medium text-ink hover:bg-muted"
+                className="inline-flex min-h-9 sm:min-h-8 items-center gap-1 rounded bg-paper border border-border px-3 py-1.5 text-xs font-medium text-ink hover:bg-muted"
               >
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                 {previewMode ? "Edit Markdown" : "Preview"}
@@ -542,7 +542,7 @@ export default function NewBlogPage() {
                 type="button"
                 onClick={() => handleInlineEdit("rewrite")}
                 disabled={!!aiBusy}
-                className="rounded bg-paper border border-border px-2.5 py-1 text-xs font-medium text-ink hover:bg-muted disabled:opacity-50"
+                className="min-h-9 sm:min-h-8 rounded bg-paper border border-border px-3 py-1.5 text-xs font-medium text-ink hover:bg-muted disabled:opacity-50"
               >
                 Rewrite
               </button>
@@ -550,7 +550,7 @@ export default function NewBlogPage() {
                 type="button"
                 onClick={() => handleInlineEdit("grammar")}
                 disabled={!!aiBusy}
-                className="rounded bg-paper border border-border px-2.5 py-1 text-xs font-medium text-ink hover:bg-muted disabled:opacity-50"
+                className="min-h-9 sm:min-h-8 rounded bg-paper border border-border px-3 py-1.5 text-xs font-medium text-ink hover:bg-muted disabled:opacity-50"
               >
                 Fix grammar
               </button>
@@ -558,7 +558,7 @@ export default function NewBlogPage() {
           </div>
 
           {previewMode ? (
-            <div className="min-h-[380px] rounded-md border border-border bg-white p-6">
+            <div className="min-h-[380px] rounded-md border border-border bg-panel p-4 sm:p-6">
               <div className="prose-report">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>
                   {form.content || "_Nothing written yet._"}
@@ -685,7 +685,7 @@ export default function NewBlogPage() {
           </div>
         </details>
 
-        <div className="flex items-center justify-between border-t border-border pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
           <label className="flex items-center gap-2 text-sm text-ink">
             <input
               type="checkbox"
@@ -698,7 +698,7 @@ export default function NewBlogPage() {
           <button
             type="submit"
             disabled={isSaving || !!aiBusy}
-            className="inline-flex items-center rounded-md bg-ink px-6 py-2.5 text-sm font-semibold text-paper hover:bg-ink/90 disabled:opacity-60"
+            className="inline-flex min-h-11 items-center rounded-md bg-ink px-6 py-2.5 text-sm font-semibold text-paper hover:bg-ink/90 disabled:opacity-60"
           >
             {isSaving ? "Saving..." : form.isPublished ? "Publish post" : "Save draft"}
           </button>

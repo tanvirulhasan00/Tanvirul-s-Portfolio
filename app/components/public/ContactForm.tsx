@@ -190,7 +190,7 @@ export function ContactForm() {
             onBlur={handleBlur}
             onInput={handleInput}
             placeholder="Your full name"
-            className="field-control w-full min-h-11 rounded-md border border-input bg-white px-3.5 py-2.5 text-ink placeholder:text-muted-foreground/70"
+            className="field-control w-full min-h-11 rounded-md border border-input bg-panel px-3.5 py-2.5 text-ink placeholder:text-muted-foreground/70"
           />
           {nameError && (
             <p id={`${idPrefix}-name-err`} className="text-xs text-signal flex items-center gap-1.5">
@@ -220,7 +220,7 @@ export function ContactForm() {
             onBlur={handleBlur}
             onInput={handleInput}
             placeholder="you@company.com"
-            className="field-control w-full min-h-11 rounded-md border border-input bg-white px-3.5 py-2.5 text-ink placeholder:text-muted-foreground/70"
+            className="field-control w-full min-h-11 rounded-md border border-input bg-panel px-3.5 py-2.5 text-ink placeholder:text-muted-foreground/70"
           />
           {emailError && (
             <p id={`${idPrefix}-email-err`} className="text-xs text-signal flex items-center gap-1.5">
@@ -248,7 +248,7 @@ export function ContactForm() {
           onBlur={handleBlur}
           onInput={handleInput}
           placeholder="QA role inquiry, contract, or collaboration"
-          className="field-control w-full min-h-11 rounded-md border border-input bg-white px-3.5 py-2.5 text-ink placeholder:text-muted-foreground/70"
+          className="field-control w-full min-h-11 rounded-md border border-input bg-panel px-3.5 py-2.5 text-ink placeholder:text-muted-foreground/70"
         />
         {subjectError && (
           <p id={`${idPrefix}-subject-err`} className="text-xs text-signal flex items-center gap-1.5">
@@ -279,7 +279,7 @@ export function ContactForm() {
           onBlur={handleBlur}
           onInput={handleInput}
           placeholder="Tell me about the team, product, or quality problem you're solving..."
-          className="field-control w-full rounded-md border border-input bg-white px-3.5 py-2.5 text-ink placeholder:text-muted-foreground/70 resize-y"
+          className="field-control w-full rounded-md border border-input bg-panel px-3.5 py-2.5 text-ink placeholder:text-muted-foreground/70 resize-y"
         />
         {bodyError && (
           <p id={`${idPrefix}-body-err`} className="text-xs text-signal flex items-center gap-1.5">

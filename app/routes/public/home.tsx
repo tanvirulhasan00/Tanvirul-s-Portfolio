@@ -413,7 +413,7 @@ export default function HomePage() {
                     href={profile.resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-white px-5 py-2.5 text-sm font-medium text-ink hover:bg-muted transition-colors text-center"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-panel px-5 py-2.5 text-sm font-medium text-ink hover:bg-muted transition-colors text-center"
                   >
                     <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
                     Download résumé

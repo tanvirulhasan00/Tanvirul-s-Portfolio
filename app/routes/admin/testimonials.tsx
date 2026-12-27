@@ -22,7 +22,7 @@ export async function clientLoader() {
 }
 clientLoader.hydrate = true as const;
 
-const inputCls = "w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-ink outline-none focus:border-pass focus:ring-1 focus:ring-pass";
+const inputCls = "w-full min-h-11 sm:min-h-10 rounded-md border border-border bg-panel px-3 py-2 text-base sm:text-sm text-ink outline-none focus:border-pass focus:ring-1 focus:ring-pass";
 const emptyForm = {
   name: "", role: "", company: "", avatarUrl: "", content: "",
   rating: 5 as Testimonial["rating"], isPublished: true,
@@ -86,6 +86,7 @@ export default function AdminTestimonialsPage({
       rating: t.rating,
       isPublished: t.isPublished,
     });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const remove = async (id: string) => {
@@ -114,7 +115,7 @@ export default function AdminTestimonialsPage({
 
       <FirestoreErrorBanner error={loaderData?.error} />
 
-      <form onSubmit={submit} className="rounded-xl border border-border bg-panel p-6 shadow-sm space-y-4 max-w-3xl">
+      <form onSubmit={submit} className="rounded-xl border border-border bg-panel p-4 sm:p-6 shadow-sm space-y-4 max-w-3xl">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-ink/80">Name</label>
@@ -149,25 +150,56 @@ export default function AdminTestimonialsPage({
             Published
           </label>
         </div>
-        <div className="flex items-center gap-3">
-          <button type="submit" disabled={saving} className="rounded-md bg-ink px-6 py-2.5 text-sm font-semibold text-white shadow hover:bg-ink/90 disabled:opacity-60">
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" disabled={saving} className="min-h-11 rounded-md bg-ink px-6 py-2.5 text-sm font-semibold text-paper shadow hover:bg-ink/90 disabled:opacity-60">
             {saving ? "Saving..." : editingId ? "Update Testimonial" : "Add Testimonial"}
           </button>
           {editingId && (
-            <button type="button" onClick={reset} className="rounded-md border border-border bg-white px-4 py-2.5 text-sm font-medium text-ink hover:bg-paper">
+            <button type="button" onClick={reset} className="min-h-11 rounded-md border border-border bg-panel px-4 py-2.5 text-sm font-medium text-ink hover:bg-muted">
               Cancel
             </button>
           )}
         </div>
       </form>
 
-      <div className="rounded-xl border border-border bg-panel shadow-sm overflow-hidden max-w-4xl">
+      {/* Mobile card list */}
+      <div className="md:hidden space-y-3 max-w-4xl">
         {items.length === 0 ? (
-          <p className="p-6 text-sm text-ink/50">No testimonials yet.</p>
+          <p className="rounded-xl border border-border bg-panel p-6 text-sm text-muted-foreground">No testimonials yet.</p>
+        ) : (
+          items.map((t) => (
+            <article key={t.id} className="rounded-xl border border-border bg-panel p-4 space-y-3 shadow-sm">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-medium text-ink text-sm">{t.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t.role}{t.company ? ` · ${t.company}` : ""} · {"★".repeat(t.rating)}{"☆".repeat(5 - t.rating)}
+                  </p>
+                </div>
+                <span className={`inline-flex shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${t.isPublished ? "bg-pass/10 text-pass" : "bg-warn/10 text-warn"}`}>
+                  {t.isPublished ? "Published" : "Draft"}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border/70">
+                <button type="button" onClick={() => startEdit(t)} className="min-h-10 rounded-md border border-border bg-panel px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-muted">Edit</button>
+                <button type="button" onClick={() => togglePublished(t)} className="min-h-10 rounded-md border border-border bg-panel px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-muted">
+                  {t.isPublished ? "Unpublish" : "Publish"}
+                </button>
+                <button type="button" onClick={() => remove(t.id)} className="min-h-10 rounded-md border border-signal/30 bg-panel px-2.5 py-1.5 text-xs font-medium text-signal hover:bg-signal/10">Delete</button>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      {/* Desktop table */}
+      <div className="hidden md:block rounded-xl border border-border bg-panel shadow-sm overflow-x-auto max-w-4xl">
+        {items.length === 0 ? (
+          <p className="p-6 text-sm text-muted-foreground">No testimonials yet.</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border bg-paper text-left text-ink/70">
+              <tr className="border-b border-border bg-paper text-left text-muted-foreground">
                 <th className="p-4 font-semibold">Name</th>
                 <th className="p-4 font-semibold">Role</th>
                 <th className="p-4 font-semibold">Rating</th>
@@ -180,7 +212,7 @@ export default function AdminTestimonialsPage({
                 <tr key={t.id} className="border-b border-border last:border-0">
                   <td className="p-4 font-medium text-ink">{t.name}</td>
                   <td className="p-4 text-ink/80">{t.role}{t.company ? ` · ${t.company}` : ""}</td>
-                  <td className="p-4 text-ink/80">{"★".repeat(t.rating)}{"☆".repeat(5 - t.rating)}</td>
+                  <td className="p-4 text-warn">{"★".repeat(t.rating)}{"☆".repeat(5 - t.rating)}</td>
                   <td className="p-4">
                     <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${t.isPublished ? "bg-pass/10 text-pass" : "bg-warn/10 text-warn"}`}>
                       {t.isPublished ? "Published" : "Draft"}
@@ -188,11 +220,11 @@ export default function AdminTestimonialsPage({
                   </td>
                   <td className="p-4">
                     <div className="flex justify-end gap-2">
-                      <button onClick={() => startEdit(t)} className="rounded-md border border-border bg-white px-3 py-1.5 text-xs font-medium text-ink hover:bg-paper">Edit</button>
-                      <button onClick={() => togglePublished(t)} className="rounded-md border border-border bg-white px-3 py-1.5 text-xs font-medium text-ink hover:bg-paper">
+                      <button type="button" onClick={() => startEdit(t)} className="rounded-md border border-border bg-panel px-3 py-1.5 text-xs font-medium text-ink hover:bg-muted">Edit</button>
+                      <button type="button" onClick={() => togglePublished(t)} className="rounded-md border border-border bg-panel px-3 py-1.5 text-xs font-medium text-ink hover:bg-muted">
                         {t.isPublished ? "Unpublish" : "Publish"}
                       </button>
-                      <button onClick={() => remove(t.id)} className="rounded-md border border-border bg-white px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Delete</button>
+                      <button type="button" onClick={() => remove(t.id)} className="rounded-md border border-signal/30 bg-panel px-3 py-1.5 text-xs font-medium text-signal hover:bg-signal/10">Delete</button>
                     </div>
                   </td>
                 </tr>

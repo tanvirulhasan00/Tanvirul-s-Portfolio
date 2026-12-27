@@ -236,7 +236,7 @@ export default function EditBlogPage({
   }
 
   const inputCls =
-    "w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-ink outline-none focus:border-pass focus:ring-1 focus:ring-pass";
+    "w-full min-h-11 sm:min-h-10 rounded-md border border-border bg-panel px-3 py-2 text-base sm:text-sm text-ink outline-none focus:border-pass focus:ring-1 focus:ring-pass";
   const wordCount = form.content.split(/\s+/).filter(Boolean).length;
 
   return (
@@ -274,7 +274,7 @@ export default function EditBlogPage({
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-lg border border-border bg-panel p-6 space-y-5"
+        className="rounded-lg border border-border bg-panel p-4 sm:p-6 space-y-5"
       >
         <div className="grid gap-5 md:grid-cols-2">
           <div className="space-y-1.5">
@@ -356,7 +356,7 @@ export default function EditBlogPage({
               <button
                 type="button"
                 onClick={() => setPreviewMode(!previewMode)}
-                className="inline-flex items-center gap-1 rounded bg-paper border border-border px-2.5 py-1 text-xs font-medium"
+                className="inline-flex min-h-9 sm:min-h-8 items-center gap-1 rounded bg-paper border border-border px-3 py-1.5 text-xs font-medium text-ink hover:bg-muted"
               >
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                 {previewMode ? "Edit Markdown" : "Preview"}
@@ -365,7 +365,7 @@ export default function EditBlogPage({
                 type="button"
                 onClick={() => handleAI("rewrite")}
                 disabled={!!aiBusy}
-                className="rounded bg-paper border border-border px-2.5 py-1 text-xs font-medium disabled:opacity-50"
+                className="min-h-9 sm:min-h-8 rounded bg-paper border border-border px-3 py-1.5 text-xs font-medium text-ink hover:bg-muted disabled:opacity-50"
               >
                 Rewrite
               </button>
@@ -373,7 +373,7 @@ export default function EditBlogPage({
                 type="button"
                 onClick={() => handleAI("grammar")}
                 disabled={!!aiBusy}
-                className="rounded bg-paper border border-border px-2.5 py-1 text-xs font-medium disabled:opacity-50"
+                className="min-h-9 sm:min-h-8 rounded bg-paper border border-border px-3 py-1.5 text-xs font-medium text-ink hover:bg-muted disabled:opacity-50"
               >
                 Fix grammar
               </button>
@@ -381,7 +381,7 @@ export default function EditBlogPage({
           </div>
 
           {previewMode ? (
-            <div className="min-h-[380px] rounded-md border border-border bg-white p-6">
+            <div className="min-h-[380px] rounded-md border border-border bg-panel p-4 sm:p-6">
               <div className="prose-report">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{form.content}</ReactMarkdown>
               </div>
@@ -505,7 +505,7 @@ export default function EditBlogPage({
           </div>
         </details>
 
-        <div className="flex items-center justify-between border-t border-border pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -518,7 +518,7 @@ export default function EditBlogPage({
           <button
             type="submit"
             disabled={isSaving || !!aiBusy}
-            className="rounded-md bg-ink px-6 py-2.5 text-sm font-semibold text-paper hover:bg-ink/90 disabled:opacity-60"
+            className="min-h-11 rounded-md bg-ink px-6 py-2.5 text-sm font-semibold text-paper hover:bg-ink/90 disabled:opacity-60"
           >
             {isSaving ? (
               "Saving..."

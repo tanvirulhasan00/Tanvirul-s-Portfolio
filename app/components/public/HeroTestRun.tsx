@@ -63,7 +63,7 @@ export function HeroTestRun({ checks, subjectName, availability }: HeroTestRunPr
       aria-label="Portfolio verification suite summary"
     >
       {/* Suite top bar */}
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-ink px-3 sm:px-4 py-2.5 sm:py-3 text-paper">
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-terminal px-3 sm:px-4 py-2.5 sm:py-3 text-terminal-foreground">
         <div className="flex items-center gap-2 min-w-0">
           <span
             className={`inline-block h-2.5 w-2.5 rounded-full shrink-0 ${
@@ -77,7 +77,7 @@ export function HeroTestRun({ checks, subjectName, availability }: HeroTestRunPr
           </span>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <span className="font-mono text-[11px] text-paper/75 whitespace-nowrap">
+          <span className="font-mono text-[11px] text-terminal-foreground/75 whitespace-nowrap">
             {allPassed ? (
               <>
                 {checks.length}/{checks.length}
@@ -91,7 +91,7 @@ export function HeroTestRun({ checks, subjectName, availability }: HeroTestRunPr
             <button
               type="button"
               onClick={handleReplay}
-              className="inline-flex min-h-7 min-w-7 items-center justify-center gap-1 rounded px-2 py-1 font-mono text-[11px] text-paper/80 hover:text-paper hover:bg-white/10 transition-colors"
+              className="inline-flex min-h-7 min-w-7 items-center justify-center gap-1 rounded px-2 py-1 font-mono text-[11px] text-terminal-foreground/80 hover:text-terminal-foreground hover:bg-white/10 transition-colors"
               aria-label="Replay verification run"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />

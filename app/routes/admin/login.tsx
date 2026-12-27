@@ -4,6 +4,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
 import { getFirebaseAuth } from "~/lib/firebase/client";
 import { ADMIN_BASE_PATH } from "~/lib/admin-path";
+import { ThemeToggle } from "~/components/ui/theme-toggle";
 
 export const meta: MetaFunction = () => [
   { title: "Admin Sign In — Tanvirul Hasan" },
@@ -76,8 +77,11 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-paper text-ink flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-lg border border-border bg-panel p-8">
+    <main className="min-h-screen bg-paper text-ink flex items-center justify-center px-4 py-12 relative">
+      <div className="fixed top-4 right-4 z-10">
+        <ThemeToggle />
+      </div>
+      <div className="w-full max-w-md rounded-lg border border-border bg-panel p-6 sm:p-8">
         <div className="mb-6 space-y-1">
           <div className="flex items-center gap-2 font-mono text-xs text-pass">
             <span className="h-2 w-2 rounded-full bg-pass" aria-hidden="true" />
@@ -115,7 +119,7 @@ export default function AdminLoginPage() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              className="field-control w-full min-h-11 rounded-md border border-input bg-white px-3.5 py-2 text-ink"
+              className="field-control w-full min-h-11 rounded-md border border-input bg-panel px-3.5 py-2 text-ink"
               placeholder="you@example.com"
             />
           </div>
@@ -153,7 +157,7 @@ export default function AdminLoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="current-password"
-              className="field-control w-full min-h-11 rounded-md border border-input bg-white px-3.5 py-2 text-ink"
+              className="field-control w-full min-h-11 rounded-md border border-input bg-panel px-3.5 py-2 text-ink"
               placeholder="Enter your password"
             />
           </div>

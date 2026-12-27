@@ -26,7 +26,7 @@ export async function clientLoader() {
 clientLoader.hydrate = true as const;
 
 const inputCls =
-  "w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-ink outline-none focus:border-pass focus:ring-1 focus:ring-pass";
+  "w-full min-h-11 sm:min-h-10 rounded-md border border-border bg-panel px-3 py-2 text-base sm:text-sm text-ink outline-none focus:border-pass focus:ring-1 focus:ring-pass";
 
 const emptyForm = {
   title: "",
@@ -137,6 +137,7 @@ export default function AdminProjectsPage({
       featured: p.featured,
       isPublished: p.isPublished,
     });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const remove = async (id: string) => {
@@ -171,7 +172,7 @@ export default function AdminProjectsPage({
 
       <form
         onSubmit={submit}
-        className="rounded-lg border border-border bg-panel p-6 space-y-4"
+        className="rounded-lg border border-border bg-panel p-4 sm:p-6 space-y-4"
       >
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
@@ -312,11 +313,11 @@ export default function AdminProjectsPage({
           </label>
         </div>
 
-        <div className="flex items-center gap-3 pt-1">
+        <div className="flex flex-wrap items-center gap-3 pt-1">
           <button
             type="submit"
             disabled={saving}
-            className="rounded-md bg-ink px-6 py-2.5 text-sm font-semibold text-paper hover:bg-ink/90 disabled:opacity-60"
+            className="min-h-11 rounded-md bg-ink px-6 py-2.5 text-sm font-semibold text-paper hover:bg-ink/90 disabled:opacity-60"
           >
             {saving ? "Saving..." : editingId ? "Update case file" : "Save case file"}
           </button>
@@ -324,7 +325,7 @@ export default function AdminProjectsPage({
             <button
               type="button"
               onClick={reset}
-              className="rounded-md border border-border bg-white px-4 py-2.5 text-sm font-medium text-ink hover:bg-paper"
+              className="min-h-11 rounded-md border border-border bg-panel px-4 py-2.5 text-sm font-medium text-ink hover:bg-muted"
             >
               Cancel
             </button>
@@ -332,7 +333,71 @@ export default function AdminProjectsPage({
         </div>
       </form>
 
-      <div className="rounded-lg border border-border bg-panel overflow-x-auto">
+      {/* Mobile card list (< md) */}
+      <div className="md:hidden space-y-3">
+        {items.length === 0 ? (
+          <div className="rounded-lg border border-border bg-panel p-6 text-sm text-muted-foreground">
+            No case files yet.
+          </div>
+        ) : (
+          items.map((p) => (
+            <article key={p.id} className="rounded-lg border border-border bg-panel p-4 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 space-y-1">
+                  <h2 className="font-medium text-ink text-sm leading-snug">
+                    {p.title}
+                    {p.featured && (
+                      <span className="ml-2 rounded bg-pass/10 px-2 py-0.5 font-mono text-[10px] font-medium text-pass">
+                        Featured
+                      </span>
+                    )}
+                  </h2>
+                  <Link
+                    to={`/work/${p.slug}`}
+                    target="_blank"
+                    className="block font-mono text-xs text-muted-foreground hover:text-pass truncate"
+                  >
+                    /work/{p.slug}
+                  </Link>
+                </div>
+                <span
+                  className={`inline-flex shrink-0 rounded px-2 py-0.5 font-mono text-[11px] font-medium ${
+                    p.isPublished ? "bg-pass/10 text-pass" : "bg-warn/10 text-warn"
+                  }`}
+                >
+                  {p.isPublished ? "Published" : "Draft"}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border/70">
+                <button
+                  type="button"
+                  onClick={() => startEdit(p)}
+                  className="min-h-10 rounded-md border border-border bg-panel px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-muted"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => togglePublished(p)}
+                  className="min-h-10 rounded-md border border-border bg-panel px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-muted"
+                >
+                  {p.isPublished ? "Unpublish" : "Publish"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => remove(p.id)}
+                  className="min-h-10 rounded-md border border-signal/30 bg-panel px-2.5 py-1.5 text-xs font-medium text-signal hover:bg-signal/10"
+                >
+                  Delete
+                </button>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      {/* Desktop table (md+) */}
+      <div className="hidden md:block rounded-lg border border-border bg-panel overflow-x-auto">
         {items.length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground">No case files yet.</p>
         ) : (
@@ -375,21 +440,21 @@ export default function AdminProjectsPage({
                       <button
                         type="button"
                         onClick={() => startEdit(p)}
-                        className="rounded-md border border-border bg-white px-3 py-1.5 text-xs font-medium text-ink hover:bg-paper"
+                        className="rounded-md border border-border bg-panel px-3 py-1.5 text-xs font-medium text-ink hover:bg-muted"
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => togglePublished(p)}
-                        className="rounded-md border border-border bg-white px-3 py-1.5 text-xs font-medium text-ink hover:bg-paper"
+                        className="rounded-md border border-border bg-panel px-3 py-1.5 text-xs font-medium text-ink hover:bg-muted"
                       >
                         {p.isPublished ? "Unpublish" : "Publish"}
                       </button>
                       <button
                         type="button"
                         onClick={() => remove(p.id)}
-                        className="rounded-md border border-signal/30 bg-white px-3 py-1.5 text-xs font-medium text-signal hover:bg-signal/5"
+                        className="rounded-md border border-signal/30 bg-panel px-3 py-1.5 text-xs font-medium text-signal hover:bg-signal/10"
                       >
                         Delete
                       </button>

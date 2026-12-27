@@ -32,19 +32,19 @@ export function FirestoreErrorBanner({ error }: FirestoreErrorBannerProps) {
           {(isMissingDb || isOffline) && (
             <p className="text-xs text-ink/80 pt-1">
               In Firebase Console, create the free Spark-plan Standard Firestore database with ID{" "}
-              <code className="rounded bg-white px-1 py-0.5 font-mono">(default)</code> (or set{" "}
-              <code className="rounded bg-white px-1 py-0.5 font-mono">
+              <code className="rounded bg-panel px-1 py-0.5 font-mono">(default)</code> (or set{" "}
+              <code className="rounded bg-panel px-1 py-0.5 font-mono">
                 VITE_FIREBASE_DATABASE_ID
               </code>{" "}
-              in <code className="rounded bg-white px-1 py-0.5 font-mono">.env</code> if you used a
+              in <code className="rounded bg-panel px-1 py-0.5 font-mono">.env</code> if you used a
               custom database name), then publish{" "}
-              <code className="rounded bg-white px-1 py-0.5 font-mono">firestore.rules</code>.
+              <code className="rounded bg-panel px-1 py-0.5 font-mono">firestore.rules</code>.
             </p>
           )}
           {isPermission && (
             <p className="text-xs text-ink/80 pt-1">
               Publish the updated{" "}
-              <code className="rounded bg-white px-1 py-0.5 font-mono">firestore.rules</code> in
+              <code className="rounded bg-panel px-1 py-0.5 font-mono">firestore.rules</code> in
               Firebase Console → Firestore → Rules, and ensure you are signed in with your admin
               account.
             </p>

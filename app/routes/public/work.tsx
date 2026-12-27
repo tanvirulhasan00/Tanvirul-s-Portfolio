@@ -178,7 +178,7 @@ export default function WorkPage() {
                     aria-pressed={selectedTech === tech}
                     className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                       selectedTech === tech
-                        ? "bg-pass text-white"
+                        ? "bg-pass text-pass-foreground"
                         : "border border-border bg-panel text-muted-foreground hover:text-ink"
                     }`}
                   >
@@ -209,7 +209,7 @@ export default function WorkPage() {
                   setQuery("");
                   setSelectedTech("all");
                 }}
-                className="inline-flex min-h-10 items-center rounded-md border border-border bg-white px-4 py-2 text-xs font-medium text-ink hover:bg-muted"
+                className="inline-flex min-h-10 items-center rounded-md border border-border bg-panel px-4 py-2 text-xs font-medium text-ink hover:bg-muted"
               >
                 Reset filters
               </button>

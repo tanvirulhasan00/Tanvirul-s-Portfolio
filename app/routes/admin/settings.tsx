@@ -90,7 +90,7 @@ export default function AdminSettingsPage({
   };
 
   const inputCls =
-    "w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-ink outline-none focus:border-pass focus:ring-1 focus:ring-pass";
+    "w-full min-h-11 sm:min-h-10 rounded-md border border-border bg-panel px-3 py-2 text-base sm:text-sm text-ink outline-none focus:border-pass focus:ring-1 focus:ring-pass";
 
   return (
     <div className="space-y-6 max-w-3xl">
@@ -105,7 +105,7 @@ export default function AdminSettingsPage({
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-lg border border-border bg-panel p-6 space-y-5"
+        className="rounded-lg border border-border bg-panel p-4 sm:p-6 space-y-5"
       >
         <div className="grid gap-5 md:grid-cols-2">
           <div className="space-y-1.5">
@@ -192,7 +192,7 @@ export default function AdminSettingsPage({
             <p className="text-xs text-muted-foreground truncate">
               tanvirul-s-portfolio-wkl2.vercel.app
             </p>
-            <p className="text-base font-medium text-[#1a0dab] leading-snug line-clamp-1">
+            <p className="text-base font-medium text-[#1a0dab] dark:text-[#8ab4f8] leading-snug line-clamp-1">
               {form.metaTitle || `${form.siteName} — Software Quality Assurance (SQA) Engineer`}
             </p>
             <p className="text-xs text-ink/80 leading-relaxed line-clamp-2">
@@ -244,7 +244,7 @@ export default function AdminSettingsPage({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-md bg-ink px-6 py-2.5 text-sm font-semibold text-paper hover:bg-ink/90 disabled:opacity-60"
+            className="min-h-11 rounded-md bg-ink px-6 py-2.5 text-sm font-semibold text-paper hover:bg-ink/90 disabled:opacity-60"
           >
             {saving ? "Saving..." : "Save settings"}
           </button>

@@ -16,7 +16,7 @@ export function Breadcrumb({ items, className = "" }: BreadcrumbProps) {
 
   return (
     <nav aria-label="Breadcrumb" className={className}>
-      <ol className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted-foreground">
+      <ol className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted-foreground min-w-0">
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
           return (
@@ -30,7 +30,7 @@ export function Breadcrumb({ items, className = "" }: BreadcrumbProps) {
               {isLast || !item.to ? (
                 <span
                   aria-current={isLast ? "page" : undefined}
-                  className="font-medium text-ink truncate max-w-[260px] sm:max-w-[420px]"
+                  className="font-medium text-ink truncate max-w-[150px] sm:max-w-[420px]"
                 >
                   {item.label}
                 </span>

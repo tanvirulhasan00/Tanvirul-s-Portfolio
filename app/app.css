@@ -5,65 +5,194 @@
 @import "@fontsource-variable/manrope";
 @import "@fontsource/jetbrains-mono";
 
-@custom-variant dark (&:is(.dark *));
-
-:root {
-  --background: #eef2f4;
-  --foreground: #14202b;
-  --card: #ffffff;
-  --card-foreground: #14202b;
-  --popover: #ffffff;
-  --popover-foreground: #14202b;
-  --primary: #14202b;
-  --primary-foreground: #eef2f4;
-  --secondary: #e2e9ed;
-  --secondary-foreground: #14202b;
-  --muted: #e7eef1;
-  --muted-foreground: #475766;
-  --accent: #e2e9ed;
-  --accent-foreground: #14202b;
-  --destructive: #c81e3a;
-  --border: #c9d4db;
-  --input: #b8c6cf;
-  --ring: #0e7c66;
-  --radius: 0.375rem;
+/* Match explicit dark override OR system dark when not forced light (no JS dependency) */
+@custom-variant dark {
+  &:where(
+    :root[data-color-scheme="dark"],
+    :root[data-color-scheme="dark"] *,
+    :root:has(> head > meta[name="color-scheme"][content="dark"]),
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) *
+  ) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(
+      :root:not([data-color-scheme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])),
+      :root:not([data-color-scheme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) *
+    ) {
+      @slot;
+    }
+  }
 }
 
-.dark {
-  --background: #0e161e;
-  --foreground: #eef2f4;
-  --card: #16222c;
-  --card-foreground: #eef2f4;
-  --popover: #16222c;
-  --popover-foreground: #eef2f4;
-  --primary: #eef2f4;
-  --primary-foreground: #0e161e;
-  --secondary: #1c2a36;
-  --secondary-foreground: #eef2f4;
-  --muted: #1c2a36;
-  --muted-foreground: #9fb3c2;
-  --accent: #1c2a36;
-  --accent-foreground: #eef2f4;
-  --destructive: #e5486a;
-  --border: #2a3b49;
-  --input: #2a3b49;
-  --ring: #2ebfa4;
+:root {
+  /* Raw light & dark design tokens */
+  --paper-light: #eef2f4;
+  --paper-dark: #0b1218;
+  --panel-light: #ffffff;
+  --panel-dark: #121c25;
+  --ink-light: #14202b;
+  --ink-dark: #edf3f7;
+  --pass-light: #0e7c66;
+  --pass-dark: #2ebfa4;
+  --pass-fg-light: #ffffff;
+  --pass-fg-dark: #071915;
+  --signal-light: #c81e3a;
+  --signal-dark: #f25f7a;
+  --warn-light: #d97706;
+  --warn-dark: #f59e0b;
+  --terminal-bg-light: #14202b;
+  --terminal-bg-dark: #070c11;
+  --terminal-fg: #edf3f7;
+
+  --secondary-light: #e2e9ed;
+  --secondary-dark: #1a2733;
+  --muted-light: #e7eef1;
+  --muted-dark: #182531;
+  --muted-fg-light: #475766;
+  --muted-fg-dark: #99aebf;
+  --border-light: #c9d4db;
+  --border-dark: #243442;
+  --input-light: #b8c6cf;
+  --input-dark: #2e4152;
+  --scrollbar-track-light: #e7eef1;
+  --scrollbar-track-dark: #0e161e;
+  --scrollbar-thumb-light: #97a8b5;
+  --scrollbar-thumb-dark: #374c5e;
+
+  /* Default (light) values for browsers without light-dark() support */
+  --paper: var(--paper-light);
+  --panel: var(--panel-light);
+  --ink: var(--ink-light);
+  --pass: var(--pass-light);
+  --pass-foreground: var(--pass-fg-light);
+  --signal: var(--signal-light);
+  --warn: var(--warn-light);
+  --terminal: var(--terminal-bg-light);
+  --terminal-foreground: var(--terminal-fg);
+
+  --background: var(--paper-light);
+  --foreground: var(--ink-light);
+  --card: var(--panel-light);
+  --card-foreground: var(--ink-light);
+  --popover: var(--panel-light);
+  --popover-foreground: var(--ink-light);
+  --primary: var(--ink-light);
+  --primary-foreground: var(--paper-light);
+  --secondary: var(--secondary-light);
+  --secondary-foreground: var(--ink-light);
+  --muted: var(--muted-light);
+  --muted-foreground: var(--muted-fg-light);
+  --accent: var(--secondary-light);
+  --accent-foreground: var(--ink-light);
+  --destructive: var(--signal-light);
+  --border: var(--border-light);
+  --input: var(--input-light);
+  --ring: var(--pass-light);
+  --scrollbar-track: var(--scrollbar-track-light);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+  --radius: 0.375rem;
+
+  /* Fallback for browsers without light-dark() support */
+  @media (prefers-color-scheme: dark) {
+    --paper: var(--paper-dark);
+    --panel: var(--panel-dark);
+    --ink: var(--ink-dark);
+    --pass: var(--pass-dark);
+    --pass-foreground: var(--pass-fg-dark);
+    --signal: var(--signal-dark);
+    --warn: var(--warn-dark);
+    --terminal: var(--terminal-bg-dark);
+
+    --background: var(--paper-dark);
+    --foreground: var(--ink-dark);
+    --card: var(--panel-dark);
+    --card-foreground: var(--ink-dark);
+    --popover: var(--panel-dark);
+    --popover-foreground: var(--ink-dark);
+    --primary: var(--ink-dark);
+    --primary-foreground: var(--paper-dark);
+    --secondary: var(--secondary-dark);
+    --secondary-foreground: var(--ink-dark);
+    --muted: var(--muted-dark);
+    --muted-foreground: var(--muted-fg-dark);
+    --accent: var(--secondary-dark);
+    --accent-foreground: var(--ink-dark);
+    --destructive: var(--signal-dark);
+    --border: var(--border-dark);
+    --input: var(--input-dark);
+    --ring: var(--pass-dark);
+    --scrollbar-track: var(--scrollbar-track-dark);
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+  }
+
+  /* Modern adaptive color tokens via light-dark() */
+  @supports (color: light-dark(white, black)) {
+    --paper: light-dark(var(--paper-light), var(--paper-dark));
+    --panel: light-dark(var(--panel-light), var(--panel-dark));
+    --ink: light-dark(var(--ink-light), var(--ink-dark));
+    --pass: light-dark(var(--pass-light), var(--pass-dark));
+    --pass-foreground: light-dark(var(--pass-fg-light), var(--pass-fg-dark));
+    --signal: light-dark(var(--signal-light), var(--signal-dark));
+    --warn: light-dark(var(--warn-light), var(--warn-dark));
+    --terminal: light-dark(var(--terminal-bg-light), var(--terminal-bg-dark));
+
+    --background: var(--paper);
+    --foreground: var(--ink);
+    --card: var(--panel);
+    --card-foreground: var(--ink);
+    --popover: var(--panel);
+    --popover-foreground: var(--ink);
+    --primary: var(--ink);
+    --primary-foreground: var(--paper);
+    --secondary: light-dark(var(--secondary-light), var(--secondary-dark));
+    --secondary-foreground: var(--ink);
+    --muted: light-dark(var(--muted-light), var(--muted-dark));
+    --muted-foreground: light-dark(var(--muted-fg-light), var(--muted-fg-dark));
+    --accent: light-dark(var(--secondary-light), var(--secondary-dark));
+    --accent-foreground: var(--ink);
+    --destructive: var(--signal);
+    --border: light-dark(var(--border-light), var(--border-dark));
+    --input: light-dark(var(--input-light), var(--input-dark));
+    --ring: var(--pass);
+    --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+    --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+  }
+
+  /* Respect system preference by default, mapped cleanly from <meta name="color-scheme"> / data-color-scheme */
+  color-scheme: light dark;
+
+  &[data-color-scheme="dark"],
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &[data-color-scheme="light"],
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  accent-color: var(--pass);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 @theme {
   --font-display: "Space Grotesk Variable", sans-serif;
   --font-sans: "Manrope Variable", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
-
-  --color-ink: #14202b;
-  --color-paper: #eef2f4;
-  --color-panel: #ffffff;
-  --color-signal: #c81e3a;
-  --color-pass: #0e7c66;
-  --color-warn: #d97706;
 }
 
 @theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-signal: var(--signal);
+  --color-pass: var(--pass);
+  --color-pass-foreground: var(--pass-foreground);
+  --color-warn: var(--warn);
+  --color-terminal: var(--terminal);
+  --color-terminal-foreground: var(--terminal-foreground);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -105,6 +234,15 @@
     @apply bg-background font-sans text-foreground antialiased;
     overflow-x: clip;
   }
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [role="button"] {
+    touch-action: manipulation;
+  }
   h1,
   h2,
   h3,
@@ -119,6 +257,147 @@
   :focus-visible {
     outline: 2px solid var(--color-pass);
     outline-offset: 2px;
+  }
+}
+
+/* CSS-driven dark-mode switch thumb, track, icon & SR label visibility (works with or without JS) */
+.theme-toggle-to-light {
+  display: none;
+}
+.theme-toggle-to-dark {
+  display: inline-flex;
+}
+.theme-switch-thumb {
+  transform: translateX(0);
+}
+
+:root:is([data-color-scheme="dark"], :has(> head > meta[name="color-scheme"][content="dark"])) .theme-toggle-to-light {
+  display: inline-flex;
+}
+:root:is([data-color-scheme="dark"], :has(> head > meta[name="color-scheme"][content="dark"])) .theme-toggle-to-dark {
+  display: none;
+}
+:root:is([data-color-scheme="dark"], :has(> head > meta[name="color-scheme"][content="dark"])) .theme-switch-thumb {
+  transform: translateX(1.5rem);
+}
+:root:is([data-color-scheme="dark"], :has(> head > meta[name="color-scheme"][content="dark"])) .theme-switch-track {
+  border-color: color-mix(in srgb, var(--pass) 45%, var(--border));
+  background-color: color-mix(in srgb, var(--pass) 18%, var(--muted));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-color-scheme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle-to-light {
+    display: inline-flex;
+  }
+  :root:not([data-color-scheme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle-to-dark {
+    display: none;
+  }
+  :root:not([data-color-scheme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-switch-thumb {
+    transform: translateX(1.5rem);
+  }
+  :root:not([data-color-scheme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-switch-track {
+    border-color: color-mix(in srgb, var(--pass) 45%, var(--border));
+    background-color: color-mix(in srgb, var(--pass) 18%, var(--muted));
+  }
+}
+
+/* Prevent underlying page scrolling under modal dialogs (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Native top-layer swipe-to-dismiss mobile navigation drawer (Modern Web Guidance) */
+.admin-drawer {
+  --drawer-width: min(17.5rem, 82dvw, 100dvw - 24px);
+  --drawer-backdrop: 0;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+  color: var(--ink);
+}
+
+.admin-drawer::backdrop {
+  background: #000;
+  opacity: calc(var(--drawer-backdrop) * 0.55);
+}
+
+.admin-drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-drawer-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.admin-drawer-scroller::after {
+  content: "";
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.admin-drawer-sheet {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  background: var(--panel);
+  color: var(--ink);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-snap-align: start;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@supports (animation-timeline: scroll()) {
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes fade-admin-drawer-backdrop {
+    0% {
+      --drawer-backdrop: 1;
+    }
+    100% {
+      --drawer-backdrop: 0;
+    }
+  }
+
+  .admin-drawer {
+    timeline-scope: --admin-drawer-fade;
+    animation: fade-admin-drawer-backdrop linear both;
+    animation-timeline: --admin-drawer-fade;
+  }
+
+  .admin-drawer-scroller {
+    scroll-timeline: --admin-drawer-fade x;
   }
 }
 
@@ -152,7 +431,7 @@
 
 .field-control:is(:user-invalid, [aria-invalid="true"]) {
   border-color: var(--color-signal);
-  background-color: color-mix(in srgb, var(--color-signal) 4%, #ffffff);
+  background-color: color-mix(in srgb, var(--color-signal) 6%, var(--panel));
 }
 
 .field-control:user-valid {
@@ -193,7 +472,8 @@
     overflow-wrap: anywhere;
   }
   .prose-report pre {
-    @apply my-6 overflow-x-auto rounded-lg bg-ink p-4 text-sm text-paper;
+    @apply my-6 overflow-x-auto rounded-lg border border-border bg-terminal p-4 text-sm text-terminal-foreground;
+    color-scheme: dark;
   }
   .prose-report pre code {
     @apply bg-transparent p-0 text-inherit;

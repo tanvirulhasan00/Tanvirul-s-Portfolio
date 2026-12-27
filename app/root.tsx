@@ -43,8 +43,10 @@ export const meta: Route.MetaFunction = () => [
   },
   { name: "author", content: "Tanvirul Hasan" },
   { name: "robots", content: "index, follow, max-image-preview:large" },
-  { name: "theme-color", content: "#EEF2F4" },
 ];
+
+const COLOR_SCHEME_INIT_SCRIPT =
+  'try{var s=localStorage.getItem("color-scheme");var m=document.querySelector(\'meta[name="color-scheme"]\');var t=document.querySelector(\'meta[name="theme-color"]\');if(s==="light"||s==="dark"){document.documentElement.dataset.colorScheme=s;if(m)m.setAttribute("content",s);if(t)t.setAttribute("content",s==="dark"?"#0B1218":"#EEF2F4");}else if(t&&window.matchMedia("(prefers-color-scheme: dark)").matches){t.setAttribute("content","#0B1218");}}catch(e){}';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -52,6 +54,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" content="#EEF2F4" />
+        <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_INIT_SCRIPT }} />
         <Meta />
         <Links />
       </head>
